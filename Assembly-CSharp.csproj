@@ -43,7 +43,7 @@
     <UnityVersion>6000.3.7f1</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Analyzer Include="C:\Users\pnjm0\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.2.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="C:\Users\pnjm0\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.3.1\Analyzers\Microsoft.Unity.Analyzers.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.7f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.7f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="C:\Program Files\Unity\Hub\Editor\6000.3.7f1\Editor\Data\Tools\BuildPipeline\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
@@ -53,13 +53,12 @@
     <Compile Include="Assets\Nosso\codigos\inimigos\enemy.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuKeybindsController.cs" />
     <Compile Include="Assets\Nosso\codigos\sistema\EnemyState.cs" />
+    <Compile Include="Assets\Nosso\codigos\combate\Damageable.cs" />
     <Compile Include="Assets\Nosso\codigos\sistema\PauseSaveButton.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\PauseMenu.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\HudColeveis.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\Maçã Pode.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\engrenagem.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Apple.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuNewGameFlowController.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\Plastico.cs" />
     <Compile Include="Assets\Nosso\codigos\checkpoint\CheckpointTrigger.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuUIController.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\SaveSlotManager.cs" />
@@ -67,6 +66,7 @@
     <Compile Include="Assets\Nosso\codigos\inimigos\sacola.cs" />
     <Compile Include="Assets\Nosso\codigos\combate\Projectile.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuContactsController.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Gear.cs" />
     <Compile Include="Assets\Nosso\codigos\sistema\InputManager.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\EnemyHealthBar.cs" />
     <Compile Include="Assets\Nosso\codigos\lixeira\lixeiraTrigger.cs" />
@@ -76,12 +76,11 @@
     <Compile Include="Assets\Nosso\codigos\player\player.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuBindingStore.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuLoginController.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\circuito.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\CurrentSaveSession.cs" />
     <Compile Include="Assets\Nosso\codigos\checkpoint\CheckpointData.cs" />
     <Compile Include="Assets\Nosso\codigos\coletaveis\Coletavel.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Paper.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\PlayerHealthBar.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\garrafa.cs" />
     <Compile Include="Assets\Nosso\codigos\sistema\RemoteSaveService.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuHandler.cs" />
     <Compile Include="Assets\Nosso\codigos\mercado\scriptItem.cs" />
@@ -91,10 +90,11 @@
     <Compile Include="Assets\Nosso\codigos\player\PlayerArcher.cs" />
     <Compile Include="Assets\Nosso\codigos\sistema\GameControler.cs" />
     <Compile Include="Assets\Nosso\codigos\mercado\MercadoTrigger.cs" />
-    <Compile Include="Assets\Nosso\codigos\coletaveis\Papel.cs" />
-    <Compile Include="Assets\Nosso\codigos\combate\damageble.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Electronics.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuSavesController.cs" />
     <Compile Include="Assets\Nosso\codigos\ui\menu\MenuRegisterController.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Bottle.cs" />
+    <Compile Include="Assets\Nosso\codigos\coletaveis\Plastic.cs" />
     <Compile Include="Assets\Nosso\codigos\player\SelectedCharacterActivator.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 public class RemoteSaveService : MonoBehaviour
 {
     [Header("Servidor")]
-    [Tooltip("Exemplo: http://localhost:8080")]
-    public string baseUrl = "http://localhost:8080";
+    [Tooltip("Exemplo: https://ttf-api.onrender.com")]
+    public string baseUrl = "https://ttf-api.onrender.com";
 
     private static RemoteSaveService instance;
     private SaveResponse pendingLoadSave;
@@ -49,6 +49,7 @@ public class RemoteSaveService : MonoBehaviour
     {
         if (instance != null)
         {
+            Debug.Log("Já existe uma instância de RemoteSaveService, destruindo esta.");
             Destroy(gameObject); // ← só destrói, sem logar erro
             return;
         }
@@ -327,6 +328,12 @@ public class RemoteSaveService : MonoBehaviour
         EnsureSession();
         RemoteAuthSession.instance.SetSession(data.login, data.accessToken);
         Debug.Log("Login concluído");
+        
+        // Diagnóstico: verificar se o token realmente foi salvo
+        Debug.Log("[Auth] 🔵 POST-LOGIN DIAGNOSTICS:");
+        Debug.Log($"[Auth]   RemoteAuthSession.instance.AccessToken.Length = {RemoteAuthSession.instance.AccessToken?.Length ?? 0}");
+        Debug.Log($"[Auth]   RemoteAuthSession.instance.Username = '{RemoteAuthSession.instance.Username}'");
+        Debug.Log($"[Auth]   IsAuthenticated = {RemoteAuthSession.instance.IsAuthenticated}");
 
         MenuBindingStore.ReloadForCurrentUser();
         AudioSettingsManager.getInstance()?.ReloadForCurrentUser();
@@ -346,7 +353,7 @@ public class RemoteSaveService : MonoBehaviour
 
         var payload = BuildSavePayload(slotIndex);
         var json = JsonUtility.ToJson(payload);
-
+      
         Debug.Log("[Save] Payload montado, enviando para /saves:");
         Debug.Log(json);
 
@@ -358,6 +365,10 @@ public class RemoteSaveService : MonoBehaviour
             Debug.LogError(
                 $"Erro ao salvar: {www.responseCode} - {www.error} - {www.downloadHandler.text}"
             );
+            
+           
+           
+            
             yield break;
         }
 
@@ -517,8 +528,9 @@ public class RemoteSaveService : MonoBehaviour
         if (CheckpointState.instance != null)
         {
             payload.checkpointId = CheckpointState.instance.CurrentCheckpointId;
+            payload.checkpoint = 0;  // Campo numérico do checkpoint (pode ser ID ou índice)
             Debug.Log(
-                $"[Save][BuildSavePayload] CheckpointState encontrado. CurrentCheckpointId='{payload.checkpointId}'"
+                $"[Save][BuildSavePayload] CheckpointState encontrado. CurrentCheckpointId='{payload.checkpointId}' checkpoint=0"
             );
         }
         else
@@ -526,6 +538,7 @@ public class RemoteSaveService : MonoBehaviour
             Debug.LogWarning(
                 "[Save][BuildSavePayload] CheckpointState.instance é NULO -> checkpointId sairá vazio no save."
             );
+            payload.checkpoint = 0;
         }
 
         if (ColetavelState.instance != null)
@@ -568,14 +581,16 @@ public class RemoteSaveService : MonoBehaviour
         {
             payload.currentHealth = playerDmg.currentHealth;
             payload.maxHealth = playerDmg.maxHealth;
+            Debug.Log($"[Save][BuildSavePayload] Vida extraída do Damageable: {payload.currentHealth}/{payload.maxHealth}");
         }
         else if (GameControler.instance != null)
         {
             Debug.LogWarning(
                 "[Save][BuildSavePayload] Damageable do jogador nao encontrado -> usando campos legados do GameControler."
             );
-            payload.currentHealth = GameControler.instance.health;
-            payload.maxHealth = GameControler.instance.maxHealth;
+            // GameControler.health é float, converter para int
+            payload.currentHealth = Mathf.RoundToInt(GameControler.instance.health);
+            payload.maxHealth = Mathf.RoundToInt(GameControler.instance.maxHealth);
         }
         else
         {
@@ -590,12 +605,12 @@ public class RemoteSaveService : MonoBehaviour
         // script em codigos/coletaveis/* quando o item é pego).
         if (GameControler.instance != null)
         {
-            payload.qttAppleCollected = Mathf.RoundToInt(GameControler.instance.qttmaca);
-            payload.qttGlassCollected = Mathf.RoundToInt(GameControler.instance.qttgarrafa);
-            payload.qttPlasticCollected = Mathf.RoundToInt(GameControler.instance.qttPlastico);
-            payload.qttElectronicsCollected = Mathf.RoundToInt(GameControler.instance.qttcircuito);
-            payload.qttPaperCollected = Mathf.RoundToInt(GameControler.instance.qttPapel);
-            payload.qttMetalCollected = Mathf.RoundToInt(GameControler.instance.qttengrenagem);
+            payload.qttAppleCollected = Mathf.RoundToInt(GameControler.instance.qttApple);
+            payload.qttGlassCollected = Mathf.RoundToInt(GameControler.instance.qttGlass);
+            payload.qttPlasticCollected = Mathf.RoundToInt(GameControler.instance.qttPlastic);
+            payload.qttElectronicsCollected = Mathf.RoundToInt(GameControler.instance.qttElectronics);
+            payload.qttPaperCollected = Mathf.RoundToInt(GameControler.instance.qttPaper);
+            payload.qttMetalCollected = Mathf.RoundToInt(GameControler.instance.qttMetal);
 
             payload.deathCount = GameControler.instance.deathCount;
         }
@@ -687,6 +702,8 @@ public class RemoteSaveService : MonoBehaviour
         // nunca mover o jogador de fato nem tocar no Damageable real.
         if (GameControler.instance != null && CheckpointState.instance != null)
         {
+            CheckpointTrigger.RefreshAllCheckpointsInScene();
+
             bool posicaoValida = CheckpointState.instance.TryGetCheckpointPosition(
                 out Vector3 checkpointPos
             );
@@ -706,12 +723,12 @@ public class RemoteSaveService : MonoBehaviour
 
             // Restaura os contadores de coletáveis por tipo (apple/glass/plastic/
             // electronics/paper/metal), usados pela HUD e pelo cálculo de score.
-            GameControler.instance.qttmaca = save.qttAppleCollected;
-            GameControler.instance.qttgarrafa = save.qttGlassCollected;
-            GameControler.instance.qttPlastico = save.qttPlasticCollected;
-            GameControler.instance.qttcircuito = save.qttElectronicsCollected;
-            GameControler.instance.qttPapel = save.qttPaperCollected;
-            GameControler.instance.qttengrenagem = save.qttMetalCollected;
+            GameControler.instance.qttApple = save.qttAppleCollected;
+            GameControler.instance.qttGlass = save.qttGlassCollected;
+            GameControler.instance.qttPlastic = save.qttPlasticCollected;
+            GameControler.instance.qttElectronics = save.qttElectronicsCollected;
+            GameControler.instance.qttPaper = save.qttPaperCollected;
+            GameControler.instance.qttMetal = save.qttMetalCollected;
 
             Debug.Log(
                 $"[Load][AplicarSave] Coletaveis restaurados -> maca={save.qttAppleCollected} "
@@ -813,23 +830,57 @@ public class RemoteSaveService : MonoBehaviour
         if (!string.IsNullOrEmpty(body))
             req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
 
-        if (authorized && RemoteAuthSession.instance != null)
-            req.SetRequestHeader(
-                "Authorization",
-                $"Bearer {RemoteAuthSession.instance.AccessToken}"
-            );
+        if (authorized)
+        {
+            if (RemoteAuthSession.instance == null)
+            {
+                Debug.LogError($"[Auth] Não foi possível adicionar Authorization para {method} {route}: RemoteAuthSession.instance é null.");
+            }
+            else
+            {
+                string token = RemoteAuthSession.instance.AccessToken ?? string.Empty;
+                Debug.Log($"[Auth] {method} {route} | Token status: Length={token.Length} | IsEmpty={string.IsNullOrWhiteSpace(token)}");
+                
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    Debug.LogError($"[Auth] ⚠️ TOKEN VAZIO! Não será adicionado ao header!");
+                }
+                
+                string authHeader = string.IsNullOrWhiteSpace(token)
+                    ? "<TOKEN_VAZIO>"
+                    : $"Bearer {token}";
+
+                req.SetRequestHeader("Authorization", authHeader);
+                Debug.Log($"[Auth] {method} {route} | Authorization={authHeader.Substring(0, Mathf.Min(50, authHeader.Length))}...");
+            }
+        }
+        else
+        {
+            Debug.Log($"[Auth] {method} {route} | sem autenticação");
+        }
 
         return req;
     }
 
     bool ValidateAuth()
     {
-        if (RemoteAuthSession.instance == null || !RemoteAuthSession.instance.IsAuthenticated)
+        if (RemoteAuthSession.instance == null)
         {
-            Debug.LogError("Usuario nao autenticado. Faca login antes de salvar/carregar.");
+            Debug.LogError("[Auth] ValidateAuth falhou: RemoteAuthSession.instance é null.");
             return false;
         }
 
+        if (string.IsNullOrWhiteSpace(RemoteAuthSession.instance.AccessToken))
+        {
+            Debug.LogError(
+                $"[Auth] ValidateAuth falhou: token vazio. Username='{RemoteAuthSession.instance.Username}'"
+            );
+            return false;
+        }
+
+        Debug.Log(
+            $"[Auth] ValidateAuth ok. Usuario='{RemoteAuthSession.instance.Username}' TokenLength={RemoteAuthSession.instance.AccessToken.Length}"
+        );
         return true;
     }
 
@@ -944,14 +995,15 @@ public class RemoteSaveService : MonoBehaviour
         public string difficulty;
         public string sceneName;
         public string checkpointId;
+        public int checkpoint;  // Campo adicionado para compatibilidade com backend
 
         public List<string> collectedIds = new List<string>();
         public List<string> deadEnemyIds = new List<string>();
 
         public float completionPercent;
 
-        public float currentHealth;
-        public float maxHealth;
+        public int currentHealth;  // Mudado de float para int
+        public int maxHealth;      // Mudado de float para int
 
         public int deathCount;
 

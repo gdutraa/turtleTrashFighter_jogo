@@ -105,19 +105,22 @@ public class MenuKeybindsController : MonoBehaviour
         if (hasWiredButtons)
             return;
 
-        for (int index = 0; index < rows.Length; index++)
+        if (rows != null)
         {
-            int capturedIndex = index;
-            BindingRow row = rows[index];
+            for (int index = 0; index < rows.Length; index++)
+            {
+                int capturedIndex = index;
+                BindingRow row = rows[index];
 
-            if (row != null && row.rebindButton != null)
-                row.rebindButton.onClick.AddListener(() =>
-                {
-                    Debug.Log(
-                        $"Rebind button clicked for row {capturedIndex} ({rows[capturedIndex].action})"
-                    );
-                    BeginRebind(capturedIndex);
-                });
+                if (row != null && row.rebindButton != null)
+                    row.rebindButton.onClick.AddListener(() =>
+                    {
+                        Debug.Log(
+                            $"Rebind button clicked for row {capturedIndex} ({rows[capturedIndex].action})"
+                        );
+                        BeginRebind(capturedIndex);
+                    });
+            }
         }
 
         if (resetButton != null)

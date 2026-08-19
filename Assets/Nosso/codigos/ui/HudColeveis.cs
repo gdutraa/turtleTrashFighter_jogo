@@ -121,13 +121,13 @@ public class HudColeveis : MonoBehaviour
         switch (origem)
         {
             case OrigemContador.Garrafa:
-                return Mathf.RoundToInt(gameControler.qttgarrafa);
+                return Mathf.RoundToInt(gameControler.qttGlass);
             case OrigemContador.Engrenagem:
-                return Mathf.RoundToInt(gameControler.qttengrenagem);
+                return Mathf.RoundToInt(gameControler.qttMetal);
             case OrigemContador.Maca:
-                return Mathf.RoundToInt(gameControler.qttmaca);
+                return Mathf.RoundToInt(gameControler.qttApple);
             case OrigemContador.Circuito:
-                return Mathf.RoundToInt(gameControler.qttcircuito);
+                return Mathf.RoundToInt(gameControler.qttElectronics);
             case OrigemContador.TotalColetados:
                 return gameControler.Coletados;
             default:

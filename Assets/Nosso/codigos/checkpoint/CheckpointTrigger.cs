@@ -67,7 +67,7 @@ public class CheckpointTrigger : MonoBehaviour
         }
     }
 
-    private void RegisterSelf()
+    public void RegisterSelf()
     {
         EnsureCheckpointState();
 
@@ -77,6 +77,23 @@ public class CheckpointTrigger : MonoBehaviour
             Debug.Log(
                 $"Checkpoint registrado: id={GetCheckpointId()} pos={transform.position}"
             );
+        }
+    }
+
+    public static void RefreshAllCheckpointsInScene()
+    {
+        if (CheckpointState.instance == null)
+            return;
+
+        CheckpointTrigger[] checkpoints = FindObjectsByType<CheckpointTrigger>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
+
+        foreach (CheckpointTrigger checkpoint in checkpoints)
+        {
+            if (checkpoint != null)
+                checkpoint.RegisterSelf();
         }
     }
 

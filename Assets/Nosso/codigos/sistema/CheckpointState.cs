@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Guarda em memória qual checkpoint está ativo (CurrentCheckpointId) e a
@@ -37,6 +38,25 @@ public class CheckpointState : MonoBehaviour
 
         instance = this;
         DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Cada cena/fase tem seu próprio conjunto de checkpoints. Limpar a
+        // tabela global evita que objetos de fases antigas continuem dando
+        // posição do checkpoint errado ao carregar um save novo.
+        checkpointPositions.Clear();
+        CurrentCheckpointId = string.Empty;
     }
 
     /// <summary>
@@ -82,6 +102,8 @@ public class CheckpointState : MonoBehaviour
     /// </summary>
     public bool TryGetCheckpointPosition(out Vector3 position)
     {
+        CheckpointTrigger.RefreshAllCheckpointsInScene();
+
         if (
             !string.IsNullOrEmpty(CurrentCheckpointId)
             && checkpointPositions.TryGetValue(CurrentCheckpointId, out position)

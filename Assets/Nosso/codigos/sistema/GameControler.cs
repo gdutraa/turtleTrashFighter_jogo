@@ -29,22 +29,22 @@ public class GameControler : MonoBehaviour
 
     // Coletáveis (usados pelos scripts garrafa, circuito, engrenagem, Maçã Pode)
     [HideInInspector]
-    public float qttgarrafa;
+    public float qttGlass;
 
     [HideInInspector]
-    public float qttengrenagem;
+    public float qttMetal;
 
     [HideInInspector]
-    public float qttmaca;
+    public float qttApple;
 
     [HideInInspector]
-    public float qttcircuito;
+    public float qttElectronics;
 
     [HideInInspector]
-    public float qttPapel;
+    public float qttPaper;
 
     [HideInInspector]
-    public float qttPlastico;
+    public float qttPlastic;
 
     // [HideInInspector] public float rstgarrafa;
     // [HideInInspector] public float rstengrenagem;
@@ -81,23 +81,7 @@ public class GameControler : MonoBehaviour
         private bool stepInProgress = false;
     */
     public static GameControler instance;
-
-    // Contagem de coletáveis na cena (total e quantos restam)
-    private int totalColetaveis;
-    private int coletados;
-    private bool gameOverTriggered;
-
-    // Respawn / checkpoint
-    [HideInInspector]
-    public Vector3 lastCheckpoint;
-
-    [HideInInspector]
-    public bool hasCheckpoint = false;
-    public float respawnDelay = 1f;
-
-    [Header("Menu")]
-    public string mainMenuSceneName = "menu";
-
+    
     // referência à corrotina de respawn ativa
     private Coroutine activeRespawnCoroutine;
 
@@ -113,6 +97,9 @@ public class GameControler : MonoBehaviour
 
     /// <summary>Quantos ainda restam para coletar.</summary>
     public int Restantes => totalColetaveis - coletados;
+    // campos de estado usados internamente
+    private int totalColetaveis = 0;
+    private int coletados = 0;
 
     [Header("UI - Coletáveis restantes (opcional)")]
     [Tooltip(
@@ -120,9 +107,19 @@ public class GameControler : MonoBehaviour
     )]
     public Text textoRestantes;
 
+    // checkpoint / respawn
+    private Vector3 lastCheckpoint = Vector3.zero;
+    private bool hasCheckpoint = false;
+
+    [Header("Respawn Settings")]
+    public float respawnDelay = 2f;
+    private bool gameOverTriggered = false;
+
+    [Header("Scenes")]
+    public string mainMenuSceneName = "menu";
+
     void Awake()
     {
-        // Singleton
         if (instance == null)
         {
             instance = this;
@@ -144,13 +141,71 @@ public class GameControler : MonoBehaviour
         audioSource.spatialBlend = 0f;
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ResolvePlayerReference();
+
+        CheckpointTrigger.RefreshAllCheckpointsInScene();
+
+        if (CheckpointState.instance != null
+            && CheckpointState.instance.TryGetCheckpointPosition(out Vector3 checkpointPos))
+        {
+            lastCheckpoint = checkpointPos;
+            hasCheckpoint = true;
+        }
+        else if (jogador != null)
+        {
+            lastCheckpoint = jogador.transform.position;
+            hasCheckpoint = true;
+        }
+    }
+
+    private void ResolvePlayerReference()
+    {
+        if (Player.player != null)
+        {
+            jogador = Player.player.gameObject;
+            return;
+        }
+
+        Player playerInstance = FindAnyObjectByType<Player>(FindObjectsInactive.Exclude);
+        if (playerInstance != null)
+        {
+            Player.player = playerInstance;
+            jogador = playerInstance.gameObject;
+            Debug.Log($"[GameControler] Jogador resolvido automaticamente na cena: {jogador.name}");
+        }
+        else
+        {
+            Debug.LogWarning("[GameControler] Não foi encontrado nenhum Player na cena após o carregamento.");
+        }
+    }
+
     void Start()
     {
+        ResolvePlayerReference();
+
         ContarColetaveisNaCena();
         AtualizarTextoRestantes();
-        Gameover.SetActive(false);
 
-        // registra posição inicial como checkpoint padrão (spawn inicial)
+        if (Gameover != null)
+            Gameover.SetActive(false);
+
+        // A cena acaba de carregar e os CheckpointTrigger ainda podem não ter
+        // registrado as posições no dicionário global. Forçar o refresh aqui
+        // evita que o spawn inicial seja usado em vez do checkpoint salvo.
+        CheckpointTrigger.RefreshAllCheckpointsInScene();
+
         if (CheckpointState.instance != null
             && CheckpointState.instance.TryGetCheckpointPosition(out Vector3 checkpointPos))
         {
@@ -416,10 +471,12 @@ public class GameControler : MonoBehaviour
     /// </summary>
     private Vector3 ResolveSpawnPosition()
     {
-        if (CheckpointState.instance != null
-            && CheckpointState.instance.TryGetCheckpointPosition(out Vector3 checkpointPos))
+        if (CheckpointState.instance != null)
         {
-            return checkpointPos;
+            CheckpointTrigger.RefreshAllCheckpointsInScene();
+
+            if (CheckpointState.instance.TryGetCheckpointPosition(out Vector3 checkpointPos))
+                return checkpointPos;
         }
 
         return lastCheckpoint;
@@ -496,6 +553,13 @@ public class GameControler : MonoBehaviour
     public void GoToMainMenu()
     {
         string sceneName = string.IsNullOrEmpty(mainMenuSceneName) ? "menu" : mainMenuSceneName;
+
+        if (instance != null)
+        {
+            Destroy(gameObject);
+            instance = null;
+        }
+
         SceneManager.LoadScene(sceneName);
     }
 
@@ -508,6 +572,8 @@ public class GameControler : MonoBehaviour
         if (!string.IsNullOrEmpty(checkpointId) && CheckpointState.instance != null)
         {
             CheckpointState.instance.SetCheckpoint(checkpointId);
+            CheckpointTrigger.RefreshAllCheckpointsInScene();
+            CheckpointState.instance.TryGetCheckpointPosition(out _);
         }
     }
 
@@ -539,10 +605,12 @@ public class GameControler : MonoBehaviour
 
         deathCount = deathCountValue;
 
+        ResolvePlayerReference();
+
         if (jogador == null)
         {
             Debug.LogWarning(
-                "[GameControler] Nao foi possivel aplicar o checkpoint carregado: referencia 'jogador' esta vazia no Inspector."
+                "[GameControler] Nao foi possivel aplicar o checkpoint carregado: referencia 'jogador' continua nula mesmo após resolver a cena."
             );
             return;
         }

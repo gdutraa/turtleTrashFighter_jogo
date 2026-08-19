@@ -76,8 +76,7 @@ GameObject:
   - component: {fileID: 50634446739559105}
   - component: {fileID: 1421284714124324116}
   - component: {fileID: 5881959393231139656}
-  - component: {fileID: 2370767534380534663}
-  - component: {fileID: 3307596829831957773}
+  - component: {fileID: 868624582824701614}
   m_Layer: 6
   m_Name: Melee
   m_TagString: Player
@@ -291,12 +290,13 @@ MonoBehaviour:
   damage: 3
   cooldown: 0.3
   meleeHitDelaySeconds: 0.24
+  meleeHitMovementLockDuration: 0.5
   projectilePrefab: {fileID: 2987419704974279014, guid: 2c0e414b1e3812440aaa14d66d56a60a, type: 3}
   projectileSpawnPoint: {fileID: 2039062223558147368}
   projectileSpeed: 20
   rangedCooldown: 0.7
   rangedAttackTrigger: Long range
---- !u!114 &2370767534380534663
+--- !u!114 &868624582824701614
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -305,27 +305,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7416665093401155036}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bedd7ff72fa9e1244a556029e5a1e726, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthBar
-  playerDamageable: {fileID: 0}
-  fillImage: {fileID: 0}
-  currentHealthText: {fileID: 0}
-  maxHealthText: {fileID: 0}
---- !u!114 &3307596829831957773
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7416665093401155036}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 030ef0b2464cb1c42bc4a9c015834a3d, type: 3}
+  m_Script: {fileID: 11500000, guid: dedb13961a622cb48af6067398ab197e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Damageable
-  maxHealth: 10
-  currentHealth: 0
+  maxHealth: 20
+  currentHealth: 20
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []

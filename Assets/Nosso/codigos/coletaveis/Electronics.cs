@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class garrafa : Coletavel
+public class Electronics : Coletavel
 {
     protected override void OnCollected()
     {
         if (GameControler.instance != null)
-            GameControler.instance.qttgarrafa += score;
+            GameControler.instance.qttElectronics += score;
     }
 }

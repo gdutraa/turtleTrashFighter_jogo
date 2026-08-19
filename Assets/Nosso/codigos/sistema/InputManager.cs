@@ -12,16 +12,35 @@ public class InputManager : MonoBehaviour
         else { Destroy(gameObject); return; }
         DontDestroyOnLoad(gameObject);
 
-        // Configuração Padrão
-        keys.Add("Esquerda", KeyCode.A);
-        keys.Add("Direita", KeyCode.D);
-        keys.Add("Pulo", KeyCode.Space);
+        // Default configuration (use English keys for clarity)
+        keys.Add("MoveLeft", KeyCode.A);
+        keys.Add("MoveRight", KeyCode.D);
+        keys.Add("Jump", KeyCode.Space);
         keys.Add("Dash", KeyCode.LeftShift);
         keys.Add("Checkpoint", KeyCode.E);
-        keys.Add("AtaqueMelee", KeyCode.Mouse0);
-        keys.Add("AtaqueRanged", KeyCode.Mouse1);
+        keys.Add("MeleeAttack", KeyCode.Mouse0);
+        keys.Add("RangedAttack", KeyCode.Mouse1);
     }
 
-    public bool GetKeyDown(string acao) => Input.GetKeyDown(keys[acao]);
-    public bool GetKey(string acao) => Input.GetKey(keys[acao]);
+    public bool GetKeyDown(string action)
+    {
+        if (string.IsNullOrEmpty(action))
+            return false;
+
+        if (!keys.TryGetValue(action, out KeyCode code))
+            return false;
+
+        return Input.GetKeyDown(code);
+    }
+
+    public bool GetKey(string action)
+    {
+        if (string.IsNullOrEmpty(action))
+            return false;
+
+        if (!keys.TryGetValue(action, out KeyCode code))
+            return false;
+
+        return Input.GetKey(code);
+    }
 }

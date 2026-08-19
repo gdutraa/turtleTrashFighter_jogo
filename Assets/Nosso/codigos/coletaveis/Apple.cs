@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class engrenagem : Coletavel
+public class Apple : Coletavel
 {
     protected override void OnCollected()
     {
         if (GameControler.instance != null)
-            GameControler.instance.qttengrenagem += score;
+            GameControler.instance.qttApple += score;
     }
 }

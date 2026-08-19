@@ -309,7 +309,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bedd7ff72fa9e1244a556029e5a1e726, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthBar
-  playerDamageable: {fileID: 375660352}
+  playerDamageable: {fileID: 2280449069215537985}
   fillImage: {fileID: 703143975}
   currentHealthText: {fileID: 1577018570}
   maxHealthText: {fileID: 900086510}
@@ -1245,17 +1245,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5143660852114987965, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
   m_PrefabInstance: {fileID: 2280449069215537984}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &375660352 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3307596829831957773, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
-  m_PrefabInstance: {fileID: 2280449069215537984}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 375660344}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 030ef0b2464cb1c42bc4a9c015834a3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Damageable
 --- !u!1 &380019758
 GameObject:
   m_ObjectHideFlags: 0
@@ -1789,14 +1778,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 030ef0b2464cb1c42bc4a9c015834a3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Damageable
-  maxHealth: 8
-  currentHealth: 0
-  OnHealthChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  OnDie:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &441881092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2001,7 +1982,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ac338c312e4db948aeb96d09bd8427d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
-  damageable: {fileID: 441881091}
+  damageable: {fileID: 0}
   fillImage: {fileID: 401276581}
   lookAtCamera: {fileID: 519420032}
 --- !u!223 &441881099
@@ -4646,12 +4627,12 @@ MonoBehaviour:
   Gameover: {fileID: 1538644820}
   maxHealth: 0
   jogador: {fileID: 375660344}
-  qttgarrafa: 0
-  qttengrenagem: 0
-  qttmaca: 0
-  qttcircuito: 0
-  qttPapel: 0
-  qttPlastico: 0
+  qttGlass: 0
+  qttMetal: 0
+  qttApple: 0
+  qttElectronics: 0
+  qttPaper: 0
+  qttPlastic: 0
   audioSource: {fileID: 0}
   collectClip: {fileID: 0}
   playerAttackClip: {fileID: 0}
@@ -4660,13 +4641,12 @@ MonoBehaviour:
   enemyHitClip: {fileID: 0}
   enemyDeathClip: {fileID: 0}
   health: 10
-  lastCheckpoint: {x: 0, y: 0, z: 0}
-  hasCheckpoint: 0
-  respawnDelay: 1
-  mainMenuSceneName: menu
+  deathCount: 0
   autoRespawn: 0
   gameOverFullScreen: 0
   textoRestantes: {fileID: 0}
+  respawnDelay: 1
+  mainMenuSceneName: menu
 --- !u!224 &851845165
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5404,10 +5384,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 921803696}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4754e4007051ef14b831195685a7b856, type: 3}
+  m_Script: {fileID: 11500000, guid: 01105cb25ccd6314fa901005f197bc55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: "Assembly-CSharp::Ma\xE7\xE3Pode"
-  score: 1
+  score: 10
   id: 
 --- !u!95 &921803698
 Animator:
@@ -32319,7 +32299,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &2044274895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32844,6 +32824,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 868624582824701614, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
+      propertyPath: maxHealth
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 868624582824701614, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
+      propertyPath: currentHealth
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3307596829831957773, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
       propertyPath: maxHealth
       value: 20
@@ -32908,12 +32896,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 2370767534380534663, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
+--- !u!114 &2280449069215537985 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 868624582824701614, guid: 94cd04ac9d991604cbc40615feabc60a, type: 3}
+  m_PrefabInstance: {fileID: 2280449069215537984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 375660344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dedb13961a622cb48af6067398ab197e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Damageable
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

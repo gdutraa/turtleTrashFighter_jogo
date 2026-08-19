@@ -41,7 +41,7 @@ public abstract class Player : MonoBehaviour
     bool jumpResetByWallContact;
     float wallJumpLockTimer;
     float wallDirection;
-    int jumpsUsed; //feature
+    int jumpsUsed;
     float jumpResetLockTimer;
     float groundedGraceTimer;
 
@@ -51,31 +51,9 @@ public abstract class Player : MonoBehaviour
     protected SpriteRenderer sprite;
     public static Player player;
 
-    // Hit / stun handling
     float speedMultiplier = 1f;
     bool directionLocked = false;
     Coroutine hitEffectCoroutine;
-
-    /// <summary>Aplica efeito de hit: reduz velocidade por 'duration' e opcionalmente bloqueia mudança de direção.</summary>
-    public void ApplyHitEffect(float duration, float speedFactor = 0.25f, bool lockDirection = true)
-    {
-        if (hitEffectCoroutine != null)
-            StopCoroutine(hitEffectCoroutine);
-
-        hitEffectCoroutine = StartCoroutine(
-            HitEffectCoroutine(duration, speedFactor, lockDirection)
-        );
-    }
-
-    IEnumerator HitEffectCoroutine(float duration, float speedFactor, bool lockDirection)
-    {
-        speedMultiplier = Mathf.Clamp01(speedFactor);
-        directionLocked = lockDirection;
-        yield return new WaitForSeconds(duration);
-        speedMultiplier = 1f;
-        directionLocked = false;
-        hitEffectCoroutine = null;
-    }
 
     protected virtual void Start()
     {
@@ -83,7 +61,6 @@ public abstract class Player : MonoBehaviour
         anim = GetComponent<Animator>();
         sprite = GetComponent<SpriteRenderer>();
 
-        // Regras do projeto: apenas pulo duplo (2 saltos no ar).
         maxJumps = 2;
 
         if (groundCheck == null)
@@ -94,7 +71,7 @@ public abstract class Player : MonoBehaviour
 
     protected virtual void Update()
     {
-        if (Time.timeScale == 0)
+        if (Time.timeScale == 0f)
             return;
 
         if (jumpResetLockTimer > 0f)
@@ -111,6 +88,24 @@ public abstract class Player : MonoBehaviour
         CheckFall();
 
         HandleCombatInput();
+    }
+
+    public void ApplyHitEffect(float duration, float speedFactor = 0.25f, bool lockDirection = true)
+    {
+        if (hitEffectCoroutine != null)
+            StopCoroutine(hitEffectCoroutine);
+
+        hitEffectCoroutine = StartCoroutine(HitEffectCoroutine(duration, speedFactor, lockDirection));
+    }
+
+    IEnumerator HitEffectCoroutine(float duration, float speedFactor, bool lockDirection)
+    {
+        speedMultiplier = Mathf.Clamp01(speedFactor);
+        directionLocked = lockDirection;
+        yield return new WaitForSeconds(duration);
+        speedMultiplier = 1f;
+        directionLocked = false;
+        hitEffectCoroutine = null;
     }
 
     protected float GetMovementAxis()
@@ -136,16 +131,12 @@ public abstract class Player : MonoBehaviour
         return MenuBindingStore.WasPressedThisFrame(MenuActionId.Dash);
     }
 
-    // Método obrigatório para as filhas
     protected abstract void HandleCombatInput();
 
     void UpdateGroundState()
     {
-        Vector2 checkPosition =
-            groundCheck != null ? (Vector2)groundCheck.position : (Vector2)transform.position;
-
-        bool touchingGround =
-            Physics2D.OverlapCircle(checkPosition, groundCheckRadius, groundLayer) != null;
+        Vector2 checkPosition = groundCheck != null ? (Vector2)groundCheck.position : (Vector2)transform.position;
+        bool touchingGround = Physics2D.OverlapCircle(checkPosition, groundCheckRadius, groundLayer) != null;
 
         if (touchingGround)
             groundedGraceTimer = groundedGraceTime;
@@ -162,10 +153,14 @@ public abstract class Player : MonoBehaviour
         jumpsUsed = 0;
         jumpResetByWallContact = false;
         isWallSliding = false;
-        anim.SetBool("jump", false);
-        anim.SetBool("doublejump", false);
-        anim.SetBool("fall", false);
-        anim.SetBool("wall", false);
+
+        if (anim != null)
+        {
+            anim.SetBool("jump", false);
+            anim.SetBool("doublejump", false);
+            anim.SetBool("fall", false);
+            anim.SetBool("wall", false);
+        }
     }
 
     #region Movimentação Base
@@ -174,17 +169,18 @@ public abstract class Player : MonoBehaviour
         if (wallJumpLockTimer > 0f)
         {
             wallJumpLockTimer -= Time.deltaTime;
-            anim.SetBool("walk", false);
+            if (anim != null)
+                anim.SetBool("walk", false);
             return;
         }
 
         float horizontal = GetMovementAxis();
 
-        // Durante wall slide não aplica velocidade horizontal (evita grudar na parede) e tira "walk" para a animação "wall" rodar
         if (isWallSliding)
         {
             rig.linearVelocity = new Vector2(0f, rig.linearVelocity.y);
-            anim.SetBool("walk", false);
+            if (anim != null)
+                anim.SetBool("walk", false);
             return;
         }
 
@@ -192,7 +188,7 @@ public abstract class Player : MonoBehaviour
         rig.linearVelocity = new Vector2(horizontal * currentSpeed, rig.linearVelocity.y);
         bool hasHorizontalVelocity = Mathf.Abs(rig.linearVelocity.x) != 0.0f;
 
-        if (horizontal != 0 && !directionLocked)
+        if (horizontal != 0f && !directionLocked)
         {
             transform.localScale = new Vector3(
                 Mathf.Sign(horizontal) * Mathf.Abs(transform.localScale.x),
@@ -201,86 +197,102 @@ public abstract class Player : MonoBehaviour
             );
         }
 
-        anim.SetBool("walk", hasHorizontalVelocity);
+        if (anim != null)
+            anim.SetBool("walk", hasHorizontalVelocity);
     }
 
     void Jump()
     {
-        if (WasJumpPressedThisFrame())
+        if (!WasJumpPressedThisFrame())
+            return;
+
+        if (isWallSliding)
         {
-            if (isWallSliding)
+            float jumpAwayDirection = -Mathf.Sign(wallDirection);
+            if (jumpAwayDirection == 0f)
+                jumpAwayDirection = -(transform.localScale.x > 0 ? 1f : -1f);
+
+            Vector2 wallJumpVelocity = new Vector2(jumpAwayDirection, 1f).normalized * wallJumpForce;
+            rig.linearVelocity = wallJumpVelocity;
+            isWallSliding = false;
+            isJumping = true;
+            jumpsUsed = 1;
+            doubleJump = true;
+            jumpResetLockTimer = jumpResetDelay;
+            wallJumpLockTimer = wallJumpControlLockTime;
+
+            if (anim != null)
             {
-                float jumpAwayDirection = -Mathf.Sign(wallDirection);
-                if (jumpAwayDirection == 0f)
-                    jumpAwayDirection = -(transform.localScale.x > 0 ? 1f : -1f);
-
-                Vector2 wallJumpVelocity =
-                    new Vector2(jumpAwayDirection, 1f).normalized * wallJumpForce;
-                rig.linearVelocity = wallJumpVelocity;
-                isWallSliding = false;
-                isJumping = true;
-                jumpsUsed = 1;
-                doubleJump = true;
-                jumpResetLockTimer = jumpResetDelay;
-                wallJumpLockTimer = wallJumpControlLockTime;
-
                 anim.SetBool("wall", false);
                 anim.SetBool("fall", false);
                 anim.SetBool("jump", false);
                 anim.SetBool("doublejump", true);
-                StartCoroutine(StopDoubleJumpAnim());
-                return;
             }
 
-            if (!isJumping)
-            {
-                rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
-                jumpsUsed = 1;
-                isJumping = true;
-                doubleJump = true;
-                jumpResetLockTimer = jumpResetDelay;
+            StartCoroutine(StopDoubleJumpAnim());
+            return;
+        }
+
+        if (!isJumping)
+        {
+            rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
+            jumpsUsed = 1;
+            isJumping = true;
+            doubleJump = true;
+            jumpResetLockTimer = jumpResetDelay;
+
+            if (anim != null)
                 anim.SetBool("jump", true);
-            }
-            else if (doubleJump)
+        }
+        else if (doubleJump)
+        {
+            rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
+            jumpsUsed = 2;
+            doubleJump = false;
+            jumpResetLockTimer = jumpResetDelay;
+
+            if (anim != null)
             {
-                rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
-                jumpsUsed = 2;
-                doubleJump = false;
-                jumpResetLockTimer = jumpResetDelay;
                 anim.SetBool("jump", false);
                 anim.SetBool("doublejump", true);
-                StartCoroutine(StopDoubleJumpAnim());
             }
+
+            StartCoroutine(StopDoubleJumpAnim());
         }
     }
 
     void Dash()
     {
-        if (dashCooldown > 0)
+        if (dashCooldown > 0f)
             dashCooldown -= Time.deltaTime;
 
-        if (WasDashPressedThisFrame() && !isDashing && dashCooldown <= 0)
-        {
+        if (WasDashPressedThisFrame() && !isDashing && dashCooldown <= 0f)
             StartCoroutine(PerformDash());
-        }
     }
 
     IEnumerator PerformDash()
     {
         isDashing = true;
         dashCooldown = auxDashCooldown;
-        float dashDirection = transform.localScale.x > 0 ? 1 : -1;
+        float dashDirection = transform.localScale.x > 0 ? 1f : -1f;
 
         if (sprite != null)
             sprite.flipX = !sprite.flipX;
 
-        anim.SetBool("walk", false);
+        if (anim != null)
+            anim.SetBool("walk", false);
+
         rig.linearVelocity = new Vector2(dashDirection * dashforce, 0f);
-        anim.SetBool("dash", true);
+        if (anim != null)
+            anim.SetBool("dash", true);
+
         yield return new WaitForSeconds(0.2f);
 
-        anim.SetBool("dash", false);
-        anim.SetBool("walk", Mathf.Abs(GetMovementAxis()) > 0f);
+        if (anim != null)
+        {
+            anim.SetBool("dash", false);
+            anim.SetBool("walk", Mathf.Abs(GetMovementAxis()) > 0f);
+        }
 
         if (sprite != null)
             sprite.flipX = !sprite.flipX;
@@ -290,12 +302,10 @@ public abstract class Player : MonoBehaviour
 
     void WallSlide()
     {
-        float direction = transform.localScale.x > 0 ? 1 : -1;
+        float direction = transform.localScale.x > 0 ? 1f : -1f;
         wallDirection = direction;
-        Vector2 wallCheckPos = new Vector2(
-            transform.position.x + (0.6f * direction),
-            transform.position.y
-        );
+
+        Vector2 wallCheckPos = new Vector2(transform.position.x + (0.6f * direction), transform.position.y);
         Collider2D wallCheck = Physics2D.OverlapCircle(wallCheckPos, wallCheckRadius, wallLayer);
 
         float horizontal = GetMovementAxis();
@@ -323,37 +333,31 @@ public abstract class Player : MonoBehaviour
             isWallSliding = true;
             rig.linearVelocity = new Vector2(0f, -wallSlideSpeed);
 
-            anim.SetBool("wall", true);
-
-            // Debug.Log(
-            //     $"[WallSlide] estado={isWallSliding} tocandoParede={isTouchingWall} caindo={rig.linearVelocity.y < 0f} inputParede={pressingTowardWall} velY={rig.linearVelocity.y}",
-            //     this
-            // );
+            if (anim != null)
+                anim.SetBool("wall", true);
         }
         else
         {
             isWallSliding = false;
-            anim.SetBool("wall", false);
+            if (anim != null)
+                anim.SetBool("wall", false);
         }
 
         if (debugWallSlide && lastLoggedWallSlide != isWallSliding)
-        {
-            // Debug.Log(
-            //     $"[WallSlide] estado={isWallSliding} tocandoParede={isTouchingWall} caindo={rig.linearVelocity.y < 0f} inputParede={pressingTowardWall} velY={rig.linearVelocity.y}",
-            //     this
-            // );
             lastLoggedWallSlide = isWallSliding;
-        }
     }
 
     void CheckFall()
     {
         if (!isGrounded && rig.linearVelocity.y < -0.15f && !isWallSliding)
         {
-            anim.SetBool("fall", true);
-            anim.SetBool("jump", false);
+            if (anim != null)
+            {
+                anim.SetBool("fall", true);
+                anim.SetBool("jump", false);
+            }
         }
-        else
+        else if (anim != null)
         {
             anim.SetBool("fall", false);
         }
@@ -362,8 +366,10 @@ public abstract class Player : MonoBehaviour
     IEnumerator StopDoubleJumpAnim()
     {
         yield return new WaitForSeconds(0.5f);
-        anim.SetBool("doublejump", false);
+        if (anim != null)
+            anim.SetBool("doublejump", false);
     }
 
     #endregion
 }
+

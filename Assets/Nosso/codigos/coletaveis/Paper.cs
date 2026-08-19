@@ -1,8 +1,8 @@
-public class Papel : Coletavel
+public class Paper : Coletavel
 {
     protected override void OnCollected()
     {
         if (GameControler.instance != null)
-            GameControler.instance.qttPapel += score;
+            GameControler.instance.qttPaper += score;
     }
 }

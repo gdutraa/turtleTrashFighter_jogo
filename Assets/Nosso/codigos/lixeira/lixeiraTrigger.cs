@@ -177,10 +177,10 @@ public class LixeiraTrigger : MonoBehaviour
 
         return tipoAceito switch
         {
-            TipoLixo.Garrafa    => Mathf.RoundToInt(GameControler.instance.qttgarrafa),
-            TipoLixo.Engrenagem => Mathf.RoundToInt(GameControler.instance.qttengrenagem),
-            TipoLixo.Maca       => Mathf.RoundToInt(GameControler.instance.qttmaca),
-            TipoLixo.Circuito   => Mathf.RoundToInt(GameControler.instance.qttcircuito),
+            TipoLixo.Garrafa    => Mathf.RoundToInt(GameControler.instance.qttGlass),
+            TipoLixo.Engrenagem => Mathf.RoundToInt(GameControler.instance.qttMetal),
+            TipoLixo.Maca       => Mathf.RoundToInt(GameControler.instance.qttApple),
+            TipoLixo.Circuito   => Mathf.RoundToInt(GameControler.instance.qttElectronics),
             _                   => 0
         };
     }
@@ -191,10 +191,10 @@ public class LixeiraTrigger : MonoBehaviour
 
         switch (tipoAceito)
         {
-            case TipoLixo.Garrafa:    GameControler.instance.qttgarrafa    = 0; break;
-            case TipoLixo.Engrenagem: GameControler.instance.qttengrenagem = 0; break;
-            case TipoLixo.Maca:       GameControler.instance.qttmaca       = 0; break;
-            case TipoLixo.Circuito:   GameControler.instance.qttcircuito   = 0; break;
+            case TipoLixo.Garrafa:    GameControler.instance.qttGlass        = 0; break;
+            case TipoLixo.Engrenagem: GameControler.instance.qttMetal        = 0; break;
+            case TipoLixo.Maca:       GameControler.instance.qttApple        = 0; break;
+            case TipoLixo.Circuito:   GameControler.instance.qttElectronics  = 0; break;
         }
     }
 

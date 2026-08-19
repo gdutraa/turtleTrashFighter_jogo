@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class MaçãPode : Coletavel
+public class Gear : Coletavel
 {
     protected override void OnCollected()
     {
         if (GameControler.instance != null)
-            GameControler.instance.qttmaca += score;
+              GameControler.instance.qttMetal += score;
     }
 }

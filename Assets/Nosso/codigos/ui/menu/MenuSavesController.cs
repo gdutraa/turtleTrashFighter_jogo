@@ -22,13 +22,19 @@ public class MenuSavesController : MonoBehaviour
 
     private void OnEnable()
     {
-        loadButton.onClick.AddListener(CarregarSave);
-        deleteButton.onClick.AddListener(DeletarSave);
+        if (loadButton != null)
+            loadButton.onClick.AddListener(CarregarSave);
+        if (deleteButton != null)
+            deleteButton.onClick.AddListener(DeletarSave);
 
-        for (int i = 0; i < slotButtons.Length; i++)
+        if (slotButtons != null)
         {
-            int index = i;
-            slotButtons[i].onClick.AddListener(() => SelecionarSlot(index));
+            for (int i = 0; i < slotButtons.Length; i++)
+            {
+                int index = i;
+                if (slotButtons[i] != null)
+                    slotButtons[i].onClick.AddListener(() => SelecionarSlot(index));
+            }
         }
 
         // Reseta a seleção ao abrir a tela
@@ -44,10 +50,17 @@ public class MenuSavesController : MonoBehaviour
 
     private void OnDisable()
     {
-        loadButton.onClick.RemoveAllListeners();
-        deleteButton.onClick.RemoveAllListeners();
-        for (int i = 0; i < slotButtons.Length; i++)
-            slotButtons[i].onClick.RemoveAllListeners();
+        if (loadButton != null)
+            loadButton.onClick.RemoveAllListeners();
+        if (deleteButton != null)
+            deleteButton.onClick.RemoveAllListeners();
+
+        if (slotButtons != null)
+        {
+            for (int i = 0; i < slotButtons.Length; i++)
+                if (slotButtons[i] != null)
+                    slotButtons[i].onClick.RemoveAllListeners();
+        }
     }
 
     private void OnSavesCarregados()
@@ -66,36 +79,43 @@ public class MenuSavesController : MonoBehaviour
 
     private void AtualizarSlots()
     {
-        for (int i = 0; i < slotButtons.Length; i++)
+        if (slotButtons == null || slotTexts == null)
+            return;
+
+        int count = Mathf.Min(slotButtons.Length, slotTexts.Length);
+        for (int i = 0; i < count; i++)
         {
             var slot = GetSlotInfo(i);
 
             // Destaca visualmente se este slot for o selecionado atual
-            string sufixoSelecao =
-                (i == selectedSlot)
-                    ? "\n<color=yellow><b>[ SELECIONADO ]</b></color>"
-                    : "\nClique para selecionar";
+            string sufixoSelecao = (i == selectedSlot)
+                ? "\n<color=yellow><b>[ SELECIONADO ]</b></color>"
+                : "\nClique para selecionar";
 
             if (slot != null && slot.hasData)
             {
-                slotTexts[i].text =
-                    "SLOT "
-                    + (i + 1)
-                    + "\n\n"
-                    + "Personagem: "
-                    + slot.selectedCharacter
-                    + "\n"
-                    + "Dificuldade: "
-                    + slot.difficulty
-                    + "\n"
-                    + "Progresso: "
-                    + slot.completionPercent.ToString("F1")
-                    + "%"
-                    + sufixoSelecao;
+                if (slotTexts[i] != null)
+                {
+                    slotTexts[i].text =
+                        "SLOT "
+                        + (i + 1)
+                        + "\n\n"
+                        + "Personagem: "
+                        + slot.selectedCharacter
+                        + "\n"
+                        + "Dificuldade: "
+                        + slot.difficulty
+                        + "\n"
+                        + "Progresso: "
+                        + slot.completionPercent.ToString("F1")
+                        + "%"
+                        + sufixoSelecao;
+                }
             }
             else
             {
-                slotTexts[i].text = "SLOT " + (i + 1) + "\n\nNOVO JOGO";
+                if (slotTexts[i] != null)
+                    slotTexts[i].text = "SLOT " + (i + 1) + "\n\nNOVO JOGO";
             }
         }
     }
@@ -143,7 +163,6 @@ public class MenuSavesController : MonoBehaviour
             menu.ShowNewGameOptions();
     }
 
-    // aprende a mexer no git imbecil
     private void CarregarSave()
     {
         if (selectedSlot < 0)

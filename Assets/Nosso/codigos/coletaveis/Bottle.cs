@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class circuito : Coletavel
+public class Bottle : Coletavel
 {
     protected override void OnCollected()
     {
         if (GameControler.instance != null)
-            GameControler.instance.qttcircuito += score;
+            GameControler.instance.qttGlass += score;
     }
 }

@@ -8,11 +8,9 @@ public class Damageable : MonoBehaviour
     public int currentHealth;
 
     [Header("Eventos")]
-    // Envia um valor entre 0 e 1 (vida / maxVida) para barras de vida
     public UnityEvent<float> OnHealthChanged;
     public UnityEvent OnDie;
 
-    // Opcional: usado por inimigos para animação e knockback
     private enemy inimigoScript;
 
     void Awake()
