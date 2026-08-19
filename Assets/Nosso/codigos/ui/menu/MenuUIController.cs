@@ -1,8 +1,17 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class MenuUIController : MonoBehaviour
 {
+    [Header("Audio")]
+    [SerializeField]
+    private AudioClip defaultButtonClickClip;
+
+    [Header("Contact")]
+    [SerializeField]
+    private string infoContato = "seuemail@exemplo.com";
+
     [Header("Panels")]
     [SerializeField]
     private GameObject mainMenuPanel;
@@ -49,6 +58,8 @@ public class MenuUIController : MonoBehaviour
 
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        BindClickSoundsToAllButtons();
     }
 
     private void OnEnable()
@@ -74,9 +85,69 @@ public class MenuUIController : MonoBehaviour
             ShowLogin();
     }
 
+    public void PlayDefaultButtonClickSound()
+    {
+        if (AudioSettingsManager.getInstance() != null)
+            AudioSettingsManager.getInstance().PlaySfx(defaultButtonClickClip);
+    }
+
     public void ShowMainMenu()
     {
         SetOnly(mainMenuPanel);
+    }
+
+    public void VoltarParaMenu()
+    {
+        ShowMainMenu();
+    }
+
+    public void VoltarParaSettings()
+    {
+        if (volumePanel != null && volumePanel.activeSelf)
+        {
+            SetOnly(settingsPanel);
+            return;
+        }
+
+        if (keybindsPanel != null && keybindsPanel.activeSelf)
+        {
+            SetOnly(settingsPanel);
+            return;
+        }
+
+        SetOnly(settingsPanel);
+    }
+
+    public void AbrirVolume()
+    {
+        SetOnly(volumePanel);
+    }
+
+    public void AbrirKeyBinds()
+    {
+        SetOnly(keybindsPanel);
+    }
+
+    public void IniciarJogo()
+    {
+        StartGame();
+    }
+
+    public void AbrirContato()
+    {
+        SetOnly(contactsPanel);
+    }
+
+    public void FecharContato()
+    {
+        ShowSettings();
+    }
+
+    public void CopiarParaAreaDeTransferencia()
+    {
+        GUIUtility.systemCopyBuffer = infoContato;
+        Debug.Log("Copiado: " + infoContato);
+        PlayDefaultButtonClickSound();
     }
 
     public void ShowSettings()
@@ -203,6 +274,20 @@ public class MenuUIController : MonoBehaviour
     public void QuitGame()
     {
         Application.Quit();
+    }
+
+    private void BindClickSoundsToAllButtons()
+    {
+        if (transform == null)
+            return;
+
+        Button[] buttons = GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Button button = buttons[i];
+            button.onClick.RemoveListener(PlayDefaultButtonClickSound);
+            button.onClick.AddListener(PlayDefaultButtonClickSound);
+        }
     }
 
     private void SetOnly(GameObject visiblePanel)

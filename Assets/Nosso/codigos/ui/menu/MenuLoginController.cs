@@ -19,10 +19,17 @@ public class MenuLoginController : MonoBehaviour
     [SerializeField]
     private Button loginButton;
 
+    [Header("Audio")]
+    [SerializeField]
+    private AudioClip buttonClickClip;
+
+    [SerializeField]
+    private AudioClip loginSuccessClip;
+
     private RemoteSaveService remoteSaveService;
 
     [SerializeField]
-    private MenuUIController menuUIController; // ← adiciona no header
+    private MenuUIController menuUIController;
 
     private void Awake()
     {
@@ -30,20 +37,35 @@ public class MenuLoginController : MonoBehaviour
 
         if (remoteSaveService == null)
             Debug.LogError("RemoteSaveService não encontrado na cena!");
+
     }
 
     private void OnEnable()
     {
-        RemoteSaveService.OnLoginSuccess += menuUIController.ShowMainMenu;
+        if (menuUIController != null)
+            RemoteSaveService.OnLoginSuccess += menuUIController.ShowMainMenu;
+
+        RemoteSaveService.OnLoginSuccess += HandleLoginSuccess;
+
         if (loginButton != null)
+        {
+            loginButton.onClick.AddListener(PlayButtonClickSound);
             loginButton.onClick.AddListener(Login);
+        }
     }
 
     private void OnDisable()
     {
-        RemoteSaveService.OnLoginSuccess -= menuUIController.ShowMainMenu;
+        if (menuUIController != null)
+            RemoteSaveService.OnLoginSuccess -= menuUIController.ShowMainMenu;
+
+        RemoteSaveService.OnLoginSuccess -= HandleLoginSuccess;
+
         if (loginButton != null)
+        {
+            loginButton.onClick.RemoveListener(PlayButtonClickSound);
             loginButton.onClick.RemoveListener(Login);
+        }
     }
 
     public void Login()
@@ -62,6 +84,18 @@ public class MenuLoginController : MonoBehaviour
         Debug.Log("Usuario: " + username);
 
         remoteSaveService.Login(username, password);
+    }
+
+    public void PlayButtonClickSound()
+    {
+        if (AudioSettingsManager.getInstance() != null)
+            AudioSettingsManager.getInstance().PlaySfx(buttonClickClip);
+    }
+
+    private void HandleLoginSuccess()
+    {
+        if (AudioSettingsManager.getInstance() != null)
+            AudioSettingsManager.getInstance().PlaySfx(loginSuccessClip);
     }
 
     private void SetFeedback(string message)

@@ -24,6 +24,10 @@ public class AudioSettingsManager : MonoBehaviour
     [SerializeField]
     private AudioMixer mixer;
 
+    [Header("SFX")]
+    [SerializeField]
+    private AudioSource sfxSource;
+
     // Nomes EXATOS dos parâmetros expostos no MainMixer (Exposed Parameters).
     private const string ParamMaster = "MasterVolume";
     private const string ParamMusic = "MusicVolume";
@@ -56,6 +60,16 @@ public class AudioSettingsManager : MonoBehaviour
 
         instance = this;
         DontDestroyOnLoad(gameObject);
+
+        if (sfxSource == null)
+            sfxSource = GetComponent<AudioSource>();
+
+        if (sfxSource == null)
+            sfxSource = gameObject.AddComponent<AudioSource>();
+
+        sfxSource.playOnAwake = false;
+        sfxSource.loop = false;
+        sfxSource.spatialBlend = 0f;
 
         LoadLocal();
         ApplyAllToMixer();
@@ -153,6 +167,27 @@ public class AudioSettingsManager : MonoBehaviour
             VolumeChannel.Sfx => PlayerPrefs.GetFloat(GetPrefsKey("Sfx"), 1f),
             _ => 1f,
         };
+    }
+
+    public void PlaySfx(AudioClip clip)
+    {
+        if (clip == null)
+            return;
+
+        if (sfxSource == null)
+        {
+            sfxSource = GetComponent<AudioSource>();
+            if (sfxSource == null)
+                sfxSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        sfxSource.volume = Mathf.Clamp01(sfxVolume);
+        sfxSource.PlayOneShot(clip);
+    }
+
+    public static void PlaySfxGlobal(AudioClip clip)
+    {
+        getInstance()?.PlaySfx(clip);
     }
 
     private void ApplyAllToMixer()

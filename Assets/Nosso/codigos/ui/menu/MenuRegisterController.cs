@@ -58,7 +58,7 @@ public class MenuRegisterController : MonoBehaviour
         string login = usernameInput.text.Trim();
 
         string senha = passwordInput.text;
-
+       
         if (
             string.IsNullOrEmpty(nome)
             || string.IsNullOrEmpty(login)

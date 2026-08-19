@@ -47,6 +47,7 @@ public class MenuNewGameFlowController : MonoBehaviour
         SyncWithLastSelection();
         SetStatus(string.Empty);
         RefreshSummary();
+        menuUIController?.PlayDefaultButtonClickSound();
         menuUIController?.ShowNewGameOptions();
 
         SelectTutorialYes();
@@ -67,6 +68,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void SetPlayTutorial(bool value)
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         playTutorial = value;
         RefreshSummary();
     }
@@ -74,6 +76,7 @@ public class MenuNewGameFlowController : MonoBehaviour
     // Esse método vai ser chamado no botão "Sim"
     public void SelectTutorialYes()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         playTutorial = true;
         tutorialYesButton.SetActive(false); // Esconde o "Sim"
         tutorialNoButton.SetActive(true); // Mostra o "Não"
@@ -83,6 +86,7 @@ public class MenuNewGameFlowController : MonoBehaviour
     // Esse método vai ser chamado no botão "Não"
     public void SelectTutorialNo()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         playTutorial = false;
         tutorialNoButton.SetActive(false); // Esconde o "Não"
         tutorialYesButton.SetActive(true); // Mostra o "Sim"
@@ -91,6 +95,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void SetDifficultyEasy()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         selectedDifficulty = GameDifficulty.Easy;
         EasyButton.SetActive(false);
         NormalButton.SetActive(true);
@@ -100,6 +105,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void SetDifficultyNormal()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         selectedDifficulty = GameDifficulty.Normal;
         EasyButton.SetActive(false);
         NormalButton.SetActive(false);
@@ -109,6 +115,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void SetDifficultyHard()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         selectedDifficulty = GameDifficulty.Hard;
         EasyButton.SetActive(true);
         NormalButton.SetActive(false);
@@ -118,6 +125,8 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void ConfirmAndStartGame()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
+
         if (selectedSlot < 0)
         {
             Debug.Log("Nenhum slot selecionado.");
@@ -150,6 +159,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     public void CancelFlow()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         SetStatus(string.Empty);
         menuUIController?.ShowSaves();
     }
