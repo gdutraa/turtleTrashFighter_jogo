@@ -174,6 +174,7 @@ public class MenuVolumeController : MonoBehaviour
         {
             saveCountdown = saveDebounceSeconds;
         }
+        FindFirstObjectByType<MenuUIController>()?.PlayDefaultButtonClickSound();
     }
 
     private void RefreshSlidersFromManager()

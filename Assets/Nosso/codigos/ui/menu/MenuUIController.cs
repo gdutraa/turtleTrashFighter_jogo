@@ -311,6 +311,8 @@ public class MenuUIController : MonoBehaviour
         SetPanelActive(newGameCharacterPanel, visiblePanel == newGameCharacterPanel);
 
         SetPanelActive(newGameOptionsPanel, visiblePanel == newGameOptionsPanel);
+
+        PlayDefaultButtonClickSound();
     }
 
     private static void SetPanelActive(GameObject panel, bool isActive)

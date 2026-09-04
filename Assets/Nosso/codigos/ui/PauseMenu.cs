@@ -23,6 +23,7 @@ public class PauseMenu : MonoBehaviour
         painelPause.SetActive(false);
         Time.timeScale = 1f; // Volta o tempo do jogo ao normal
         jogoPausado = false;
+        FindFirstObjectByType<MenuUIController>()?.PlayDefaultButtonClickSound();
     }
 
     void Pausar()
@@ -36,5 +37,6 @@ public class PauseMenu : MonoBehaviour
     {
         Time.timeScale = 1f; // Importante: reseta o tempo antes de mudar de cena
         SceneManager.LoadScene("menu");
+        FindFirstObjectByType<MenuUIController>()?.PlayDefaultButtonClickSound();
     }
 }

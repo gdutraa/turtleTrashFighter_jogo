@@ -11,6 +11,7 @@ public class PlayerWarrior : Player
     public int damage = 3;
     public float cooldown = 0.3f;
     public float meleeHitDelaySeconds = 0.12f;
+    public AudioClip meleeAttackClip;
 
     [Tooltip(
         "Tempo em que o jogador fica com velocidade reduzida e direção travada após o hit melee."
@@ -23,6 +24,7 @@ public class PlayerWarrior : Player
     public float projectileSpeed = 8f;
     public float rangedCooldown = 0.7f;
     public string rangedAttackTrigger = "Long range";
+    public AudioClip rangedAttackClip;
     private float meleeTimer;
     private float rangedTimer;
     private Coroutine meleeHitCoroutine;
@@ -45,9 +47,6 @@ public class PlayerWarrior : Player
 
     private void StartMeleeAttack()
     {
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
-
         ApplyHitEffect(meleeHitMovementLockDuration, 0.25f, true);
 
         anim.SetTrigger("Close range");
@@ -55,7 +54,9 @@ public class PlayerWarrior : Player
         {
             StopCoroutine(meleeHitCoroutine);
             meleeHitCoroutine = null;
+            StopActionSound();
         }
+        PlayAttackSound(meleeAttackClip);
         meleeHitCoroutine = StartCoroutine(MeleeHitAfterDelay());
     }
 
@@ -86,8 +87,7 @@ public class PlayerWarrior : Player
     {
         if (projectilePrefab == null || projectileSpawnPoint == null)
             return;
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
+        PlayAttackSound(rangedAttackClip);
         anim.SetTrigger(rangedAttackTrigger);
         float dir = transform.localScale.x > 0 ? 1f : -1f;
         GameObject proj = Instantiate(

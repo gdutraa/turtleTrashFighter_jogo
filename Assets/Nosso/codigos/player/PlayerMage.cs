@@ -9,12 +9,14 @@ public class PlayerMage : Player
     public LayerMask enemyLayer;
     public int meleeDamage = 1;
     public float meleeCooldown = 0.7f;
+    public AudioClip meleeAttackClip;
 
     [Header("Mage Ranged")]
     public GameObject projectilePrefab;
     public Transform projectileSpawnPoint;
     public float projectileSpeed = 16f;
     public float castCooldown = 0.4f;
+    public AudioClip rangedAttackClip;
 
     private float meleeTimer;
     private float castTimer;
@@ -39,8 +41,7 @@ public class PlayerMage : Player
 
     private void MeleeAttack()
     {
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
+        PlayAttackSound(meleeAttackClip);
 
         anim.SetTrigger("attack");
 
@@ -64,8 +65,7 @@ public class PlayerMage : Player
         if (projectilePrefab == null || projectileSpawnPoint == null)
             return;
 
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
+        PlayAttackSound(rangedAttackClip);
 
         GameObject proj = Instantiate(projectilePrefab, projectileSpawnPoint.position, Quaternion.identity);
 

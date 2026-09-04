@@ -1019,7 +1019,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &142140009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6227,7 +6227,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Voltar
+  m_text: carregando
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f5059b907fade2649b4aa658412f298c, type: 2}
   m_sharedMaterial: {fileID: -3815447331310094177, guid: f5059b907fade2649b4aa658412f298c, type: 2}
@@ -9498,7 +9498,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1058193961
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9574,6 +9574,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2ea383036220fa4dbaecb44b9be90f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuSavesController
+  defaultButtonClickClip: {fileID: 0}
+  infoContato: seuemail@exemplo.com
+  mainMenuPanel: {fileID: 0}
+  settingsPanel: {fileID: 0}
+  volumePanel: {fileID: 0}
+  keybindsPanel: {fileID: 0}
+  contactsPanel: {fileID: 0}
+  savesPanel: {fileID: 0}
+  loginPanel: {fileID: 0}
+  registerPanel: {fileID: 0}
+  newGameCharacterPanel: {fileID: 0}
+  newGameOptionsPanel: {fileID: 0}
+  Tutorial: SampleScene
   slotButtons:
   - {fileID: 202833387}
   - {fileID: 1551831241}
@@ -12011,7 +12024,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Voltar
+  m_text: carregando
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f5059b907fade2649b4aa658412f298c, type: 2}
   m_sharedMaterial: {fileID: -3815447331310094177, guid: f5059b907fade2649b4aa658412f298c, type: 2}
@@ -12692,7 +12705,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Voltar
+  m_text: carregando
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f5059b907fade2649b4aa658412f298c, type: 2}
   m_sharedMaterial: {fileID: -3815447331310094177, guid: f5059b907fade2649b4aa658412f298c, type: 2}

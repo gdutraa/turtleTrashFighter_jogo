@@ -9,12 +9,14 @@ public class PlayerArcher : Player
     public LayerMask enemyLayer;
     public int meleeDamage = 2;
     public float meleeCooldown = 0.5f;
+    public AudioClip meleeAttackClip;
 
     [Header("Archer Ranged")]
     public GameObject arrowPrefab;
     public Transform arrowSpawnPoint;
     public float arrowSpeed = 12f;
     public float shootCooldown = 0.5f;
+    public AudioClip rangedAttackClip;
 
     private float meleeTimer;
     private float shootTimer;
@@ -39,8 +41,7 @@ public class PlayerArcher : Player
 
     private void MeleeAttack()
     {
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
+        PlayAttackSound(meleeAttackClip);
 
         anim.SetTrigger("attack");
 
@@ -64,8 +65,7 @@ public class PlayerArcher : Player
         if (arrowPrefab == null || arrowSpawnPoint == null)
             return;
 
-        if (GameControler.instance != null)
-            GameControler.instance.PlayPlayerAttackSound();
+        PlayAttackSound(rangedAttackClip);
 
         GameObject arrow = Instantiate(arrowPrefab, arrowSpawnPoint.position, Quaternion.identity);
 

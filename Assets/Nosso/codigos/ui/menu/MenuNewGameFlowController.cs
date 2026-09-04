@@ -64,6 +64,7 @@ public class MenuNewGameFlowController : MonoBehaviour
         }
 
         Debug.Log("Novo jogo será salvo no Slot: " + slot);
+        menuUIController?.PlayDefaultButtonClickSound();
     }
 
     public void SetPlayTutorial(bool value)
@@ -71,6 +72,7 @@ public class MenuNewGameFlowController : MonoBehaviour
         menuUIController?.PlayDefaultButtonClickSound();
         playTutorial = value;
         RefreshSummary();
+        menuUIController?.PlayDefaultButtonClickSound();
     }
 
     // Esse método vai ser chamado no botão "Sim"
@@ -81,6 +83,7 @@ public class MenuNewGameFlowController : MonoBehaviour
         tutorialYesButton.SetActive(false); // Esconde o "Sim"
         tutorialNoButton.SetActive(true); // Mostra o "Não"
         RefreshSummary();
+        menuUIController?.PlayDefaultButtonClickSound();
     }
 
     // Esse método vai ser chamado no botão "Não"
@@ -162,6 +165,7 @@ public class MenuNewGameFlowController : MonoBehaviour
         menuUIController?.PlayDefaultButtonClickSound();
         SetStatus(string.Empty);
         menuUIController?.ShowSaves();
+        menuUIController?.PlayDefaultButtonClickSound();
     }
 
     private void SyncWithLastSelection()
@@ -185,6 +189,7 @@ public class MenuNewGameFlowController : MonoBehaviour
 
     private void RefreshSummary()
     {
+        menuUIController?.PlayDefaultButtonClickSound();
         if (summaryLabel == null)
             return;
 

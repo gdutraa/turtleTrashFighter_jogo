@@ -58,7 +58,7 @@ public class MenuRegisterController : MonoBehaviour
         string login = usernameInput.text.Trim();
 
         string senha = passwordInput.text;
-       
+
         if (
             string.IsNullOrEmpty(nome)
             || string.IsNullOrEmpty(login)
@@ -69,7 +69,7 @@ public class MenuRegisterController : MonoBehaviour
 
             return;
         }
-
+        FindFirstObjectByType<MenuUIController>()?.PlayDefaultButtonClickSound();
         if (remoteSaveService != null)
         {
             remoteSaveService.Register(login, senha);

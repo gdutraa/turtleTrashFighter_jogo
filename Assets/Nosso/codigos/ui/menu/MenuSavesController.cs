@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class MenuSavesController : MonoBehaviour
+public class MenuSavesController   : MenuUIController  
 {
     [Header("Slots")]
     [SerializeField]
@@ -142,11 +142,12 @@ public class MenuSavesController : MonoBehaviour
             {
                 CurrentSaveSession.instance.SetSlot(index);
             }
-
+            PlayDefaultButtonClickSound();
             AtualizarSlots();
             AtualizarBotoes();
             return;
         }
+        PlayDefaultButtonClickSound();
 
         Debug.Log("Slot vazio, criando novo jogo");
 
@@ -165,6 +166,7 @@ public class MenuSavesController : MonoBehaviour
 
     private void CarregarSave()
     {
+        PlayDefaultButtonClickSound();
         if (selectedSlot < 0)
             return;
 
@@ -184,6 +186,8 @@ public class MenuSavesController : MonoBehaviour
 
     private void DeletarSave()
     {
+
+        PlayDefaultButtonClickSound();
         if (selectedSlot < 0)
             return;
 

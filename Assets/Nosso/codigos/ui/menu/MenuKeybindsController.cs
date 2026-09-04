@@ -146,6 +146,7 @@ public class MenuKeybindsController : MonoBehaviour
         string actionLabel = GetActionLabel(rows[rowIndex].action);
         Debug.Log($"BeginRebind called for {rowIndex} -> {rows[rowIndex].action}");
         ShowPopup(string.Format(rebindPopupMessage, actionLabel));
+        FindFirstObjectByType<MenuUIController>()?.PlayDefaultButtonClickSound();
     }
 
     private void ListenForBinding()

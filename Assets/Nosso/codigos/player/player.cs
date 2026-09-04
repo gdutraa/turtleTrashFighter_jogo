@@ -51,6 +51,16 @@ public abstract class Player : MonoBehaviour
     protected SpriteRenderer sprite;
     public static Player player;
 
+    [Header("Audio")]
+    public AudioClip walkClip;
+    public AudioClip jumpClip;
+    public AudioClip doubleJumpClip;
+    public AudioClip dashClip;
+    public AudioClip fallClip;
+    public AudioClip wallSlideClip;
+    public AudioSource actionAudioSource;
+    public AudioSource loopAudioSource;
+
     float speedMultiplier = 1f;
     bool directionLocked = false;
     Coroutine hitEffectCoroutine;
@@ -60,6 +70,17 @@ public abstract class Player : MonoBehaviour
         rig = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
         sprite = GetComponent<SpriteRenderer>();
+
+        if (actionAudioSource == null)
+            actionAudioSource = GetComponent<AudioSource>();
+        if (actionAudioSource == null)
+            actionAudioSource = gameObject.AddComponent<AudioSource>();
+
+        if (loopAudioSource == null)
+            loopAudioSource = gameObject.AddComponent<AudioSource>();
+
+        ConfigureAudioSource(actionAudioSource);
+        ConfigureAudioSource(loopAudioSource);
 
         maxJumps = 2;
 
@@ -96,6 +117,67 @@ public abstract class Player : MonoBehaviour
             StopCoroutine(hitEffectCoroutine);
 
         hitEffectCoroutine = StartCoroutine(HitEffectCoroutine(duration, speedFactor, lockDirection));
+    }
+
+    void ConfigureAudioSource(AudioSource source)
+    {
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f;
+    }
+
+    protected void PlayActionSound(AudioClip clip)
+    {
+        if (actionAudioSource != null && clip != null)
+            actionAudioSource.PlayOneShot(clip);
+    }
+
+    void PlayLoopSound(AudioClip clip)
+    {
+        if (loopAudioSource == null)
+            return;
+
+        if (clip == null)
+        {
+            StopLoopSound();
+            return;
+        }
+
+        if (loopAudioSource.isPlaying && loopAudioSource.clip == clip)
+            return;
+
+        loopAudioSource.Stop();
+        loopAudioSource.clip = clip;
+        loopAudioSource.loop = true;
+        loopAudioSource.Play();
+    }
+
+    void StopLoopSound()
+    {
+        if (loopAudioSource == null)
+            return;
+
+        loopAudioSource.Stop();
+        loopAudioSource.clip = null;
+    }
+
+    protected void StopActionSound()
+    {
+        actionAudioSource?.Stop();
+    }
+
+    protected void PlayAttackSound(AudioClip clip)
+    {
+        StopActionSound();
+
+        if (clip != null)
+        {
+            PlayActionSound(clip);
+            return;
+        }
+
+        if (GameControler.instance != null)
+            PlayActionSound(GameControler.instance.playerAttackClip);
     }
 
     IEnumerator HitEffectCoroutine(float duration, float speedFactor, bool lockDirection)
@@ -179,6 +261,7 @@ public abstract class Player : MonoBehaviour
         if (isWallSliding)
         {
             rig.linearVelocity = new Vector2(0f, rig.linearVelocity.y);
+            StopLoopSound();
             if (anim != null)
                 anim.SetBool("walk", false);
             return;
@@ -199,6 +282,11 @@ public abstract class Player : MonoBehaviour
 
         if (anim != null)
             anim.SetBool("walk", hasHorizontalVelocity);
+
+        if (isGrounded && hasHorizontalVelocity)
+            PlayLoopSound(walkClip);
+        else if (!isGrounded || !hasHorizontalVelocity)
+            StopLoopSound();
     }
 
     void Jump()
@@ -208,6 +296,9 @@ public abstract class Player : MonoBehaviour
 
         if (isWallSliding)
         {
+            StopLoopSound();
+            StopActionSound();
+            PlayActionSound(jumpClip);
             float jumpAwayDirection = -Mathf.Sign(wallDirection);
             if (jumpAwayDirection == 0f)
                 jumpAwayDirection = -(transform.localScale.x > 0 ? 1f : -1f);
@@ -235,6 +326,8 @@ public abstract class Player : MonoBehaviour
 
         if (!isJumping)
         {
+            StopLoopSound();
+            PlayActionSound(jumpClip);
             rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
             jumpsUsed = 1;
             isJumping = true;
@@ -246,6 +339,8 @@ public abstract class Player : MonoBehaviour
         }
         else if (doubleJump)
         {
+            StopLoopSound();
+            PlayActionSound(doubleJumpClip);
             rig.linearVelocity = new Vector2(rig.linearVelocity.x, JumpForce);
             jumpsUsed = 2;
             doubleJump = false;
@@ -274,6 +369,9 @@ public abstract class Player : MonoBehaviour
     {
         isDashing = true;
         dashCooldown = auxDashCooldown;
+        StopLoopSound();
+        StopActionSound();
+        PlayActionSound(dashClip);
         float dashDirection = transform.localScale.x > 0 ? 1f : -1f;
 
         if (sprite != null)
@@ -297,6 +395,7 @@ public abstract class Player : MonoBehaviour
         if (sprite != null)
             sprite.flipX = !sprite.flipX;
 
+        StopActionSound();
         isDashing = false;
     }
 
@@ -332,6 +431,7 @@ public abstract class Player : MonoBehaviour
         {
             isWallSliding = true;
             rig.linearVelocity = new Vector2(0f, -wallSlideSpeed);
+            PlayLoopSound(wallSlideClip);
 
             if (anim != null)
                 anim.SetBool("wall", true);
@@ -339,6 +439,8 @@ public abstract class Player : MonoBehaviour
         else
         {
             isWallSliding = false;
+            if (!isGrounded)
+                StopLoopSound();
             if (anim != null)
                 anim.SetBool("wall", false);
         }
@@ -351,6 +453,7 @@ public abstract class Player : MonoBehaviour
     {
         if (!isGrounded && rig.linearVelocity.y < -0.15f && !isWallSliding)
         {
+            PlayLoopSound(fallClip);
             if (anim != null)
             {
                 anim.SetBool("fall", true);
@@ -359,6 +462,8 @@ public abstract class Player : MonoBehaviour
         }
         else if (anim != null)
         {
+            if (isGrounded || isWallSliding)
+                StopLoopSound();
             anim.SetBool("fall", false);
         }
     }
