@@ -7,13 +7,20 @@ public class ChefaoCanudo : enemy
     public GameObject prefabProjetil;
     public Transform pontoDeDisparo;
     public float tempoEntreAtaques = 3f;
-    [Tooltip("Aumente este valor para o tiro voar mais rápido")]
-    public float velocidadeProjetil = 14f; 
+    public float velocidadeProjetil = 14f;
 
     [Header("Mecânica de Dash (Investida)")]
     public bool usarDash = true;
     public float velocidadeDash = 12f;
     public float duracaoDash = 0.4f;
+
+    [Header("Mecânica de Pulo (Obstáculos)")]
+    public float forcaPulo = 7f;
+    public Transform obstacleCheck; // Ponto na frente do chefe para detectar o bloco
+    public float obstacleCheckDistance = 0.6f;
+    public LayerMask groundLayer; // Layer do Tilemap/Chão
+    public Transform groundCheck; // Ponto nos pés para saber se está no chão
+    public float groundCheckRadius = 0.2f;
 
     [Header("Identificação do Alvo")]
     public Transform targetPlayer;
@@ -23,6 +30,7 @@ public class ChefaoCanudo : enemy
     public bool invertVisualFacing = false;
 
     private bool emAcao = false;
+    private bool estaNoChao = false;
     private int facingDirection = -1; // Começa olhando para a esquerda (-1)
     private Vector3 visualBaseScale;
 
@@ -58,10 +66,35 @@ public class ChefaoCanudo : enemy
         if (isDead || Time.timeScale == 0)
             return;
 
-        // Se não estiver no meio do Dash/Ataque, continua virando pro jogador
+        ChecarChao();
+
+        // Se não estiver fazendo ação especial, atualiza a direção do olhar e checa pulo
         if (targetPlayer != null && !emAcao)
         {
             AtualizarDirecao();
+            ChecarObstaculoEPular();
+        }
+    }
+
+    private void ChecarChao()
+    {
+        if (groundCheck != null)
+        {
+            estaNoChao = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        }
+        else
+        {
+            // Fallback caso não tenha configurado o groundCheck
+            estaNoChao = Mathf.Abs(rig.linearVelocity.y) < 0.01f;
+        }
+    }
+
+
+    private void Pular()
+    {
+        if (rig != null && estaNoChao)
+        {
+            rig.linearVelocity = new Vector2(rig.linearVelocity.x, forcaPulo);
         }
     }
 
@@ -101,7 +134,6 @@ public class ChefaoCanudo : enemy
 
             if (targetPlayer != null && !isDead && !emAcao)
             {
-                // Alterna de forma aleatória ou sequencial entre Dash e Tiro
                 if (usarDash && Random.value > 0.5f)
                 {
                     yield return StartCoroutine(ExecutarDash());
@@ -115,41 +147,84 @@ public class ChefaoCanudo : enemy
     }
 
     IEnumerator ExecutarDash()
-    {
-        emAcao = true;
+{
+    emAcao = true;
 
-        // Alerta visual de preparação (amarelo)
-        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
-        Color corOriginal = Color.white;
-        if (sr != null)
+    // Alerta visual de preparação (amarelo)
+    SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
+    Color corOriginal = Color.white;
+    if (sr != null)
+    {
+        corOriginal = sr.color;
+        sr.color = Color.yellow;
+    }
+
+    if (anim != null) anim.SetTrigger("atacar");
+    yield return new WaitForSeconds(0.3f); // Tempo de carregamento do ataque
+
+    if (sr != null) sr.color = corOriginal;
+
+    // Início do movimento de Dash
+    float tempoDecorrido = 0f;
+    Vector2 direcaoDash = facingDirection < 0 ? Vector2.left : Vector2.right;
+
+    while (tempoDecorrido < duracaoDash)
+    {
+        // Se durante o dash ele encontrar uma parede/degrau na frente, interrompe o dash e pula
+        if (ChecarParedeNaFrente())
         {
-            corOriginal = sr.color;
-            sr.color = Color.yellow;
+            if (rig != null) rig.linearVelocity = new Vector2(0f, rig.linearVelocity.y);
+            Pular();
+            break; // Sai do loop do Dash imediatamente
         }
 
-        if (anim != null) anim.SetTrigger("atacar");
-        yield return new WaitForSeconds(0.3f); // Tempo de "carregar" o ataque
-
-        if (sr != null) sr.color = corOriginal;
-
-        // Executa o Dash aplicando velocidade no Rigidbody2D no eixo X
+        // Aplica a velocidade do dash mantendo a física Y (gravidade/pulo)
         if (rig != null)
         {
-            Vector2 direcaoDash = facingDirection < 0 ? Vector2.left : Vector2.right;
             rig.linearVelocity = new Vector2(direcaoDash.x * velocidadeDash, rig.linearVelocity.y);
         }
 
-        yield return new WaitForSeconds(duracaoDash);
-
-        // Para o movimento horizontal após o dash
-        if (rig != null)
-        {
-            rig.linearVelocity = new Vector2(0f, rig.linearVelocity.y);
-        }
-
-        emAcao = false;
+        tempoDecorrido += Time.deltaTime;
+        yield return null; // Espera o próximo frame
     }
 
+    // Para o movimento horizontal após o término ou cancelamento do dash
+    if (rig != null)
+    {
+        rig.linearVelocity = new Vector2(0f, rig.linearVelocity.y);
+    }
+
+    emAcao = false;
+}
+
+// Método auxiliar reutilizável para detectar blocos/paredes
+private bool ChecarParedeNaFrente()
+{
+    if (obstacleCheck == null) return false;
+
+    Vector2 direcaoOlhar = facingDirection < 0 ? Vector2.left : Vector2.right;
+    RaycastHit2D hit = Physics2D.Raycast(obstacleCheck.position, direcaoOlhar, obstacleCheckDistance, groundLayer);
+
+    if (hit.collider != null && !hit.collider.isTrigger)
+    {
+        if (hit.transform != transform && !hit.transform.IsChildOf(transform))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+private void ChecarObstaculoEPular()
+{
+    if (!estaNoChao) return;
+
+    if (ChecarParedeNaFrente())
+    {
+        Pular();
+    }
+}
     IEnumerator AtirarProjetil()
     {
         emAcao = true;
@@ -161,7 +236,7 @@ public class ChefaoCanudo : enemy
         if (prefabProjetil != null && pontoDeDisparo != null)
         {
             GameObject projObj = Instantiate(prefabProjetil, pontoDeDisparo.position, Quaternion.identity);
-            
+
             Projectile projScript = projObj.GetComponent<Projectile>();
             if (projScript != null)
             {
@@ -179,6 +254,38 @@ public class ChefaoCanudo : enemy
         emAcao = false;
     }
 
+    // --- Dano Corpo a Corpo (Melee / Contato) ---
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (Time.timeScale == 0 || isDead)
+            return;
+
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            Damageable dmg = collision.gameObject.GetComponent<Damageable>();
+            if (dmg != null)
+            {
+                dmg.TakeDamage(1, transform.position);
+            }
+            else if (GameControler.instance != null)
+            {
+                GameControler.instance.health--;
+            }
+
+            StartCoroutine(PlayPlayerHitAnimation());
+        }
+    }
+
+    IEnumerator PlayPlayerHitAnimation()
+    {
+        if (Player.player != null)
+        {
+            Player.player.anim.SetBool("hitp", true);
+            yield return new WaitForSeconds(0.5f);
+            Player.player.anim.SetBool("hitp", false);
+        }
+    }
+
     public override void Die()
     {
         if (isDead) return;
@@ -186,5 +293,22 @@ public class ChefaoCanudo : enemy
         StopAllCoroutines();
         if (rig != null) rig.linearVelocity = Vector2.zero;
         base.Die();
+    }
+
+    // Desenha as linhas no editor da Unity para ajudar a ajustar a altura e distância do pulo
+    private void OnDrawGizmosSelected()
+    {
+        if (obstacleCheck != null)
+        {
+            Gizmos.color = Color.magenta;
+            Vector3 dir = facingDirection < 0 ? Vector3.left : Vector3.right;
+            Gizmos.DrawRay(obstacleCheck.position, dir * obstacleCheckDistance);
+        }
+
+        if (groundCheck != null)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        }
     }
 }
