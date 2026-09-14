@@ -23,6 +23,15 @@ public class Damageable : MonoBehaviour
         OnHealthChanged?.Invoke(1f);
     }
 
+    void Update()
+    {
+        if (currentHealth <= 0)
+        {
+            OnDie?.Invoke();
+        }
+        OutOfBounds();
+    }
+
     public void TakeDamage(int damage, Vector2 attackPosition)
     {
         if (currentHealth <= 0)
@@ -70,5 +79,19 @@ public class Damageable : MonoBehaviour
             if (inimigoScript != null)
                 inimigoScript.ApplyKnockback(attackPosition);
         }
+    }
+
+    public void OutOfBounds()
+    {
+        if (currentHealth <= 0)
+            return;
+    
+    if(transform.position.y < -30f)
+        {
+            currentHealth = 0;
+         
+        }
+
+      
     }
 }

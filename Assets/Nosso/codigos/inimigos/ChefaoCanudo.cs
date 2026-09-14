@@ -14,6 +14,7 @@ public class ChefaoCanudo : enemy
     public float velocidadeDash = 12f;
     public float duracaoDash = 0.4f;
 
+
     [Header("Mecânica de Pulo (Obstáculos)")]
     public float forcaPulo = 7f;
     public Transform obstacleCheck; // Ponto na frente do chefe para detectar o bloco
@@ -33,6 +34,10 @@ public class ChefaoCanudo : enemy
     private bool estaNoChao = false;
     private int facingDirection = -1; // Começa olhando para a esquerda (-1)
     private Vector3 visualBaseScale;
+
+    [Header("On Death")]
+
+    public GameObject[] wallTilemapObject; // Referência ao objeto do Tilemap da parede
 
     protected override void Start()
     {
@@ -289,7 +294,7 @@ private void ChecarObstaculoEPular()
     public override void Die()
     {
         if (isDead) return;
-
+        wallDeactivate();
         StopAllCoroutines();
         if (rig != null) rig.linearVelocity = Vector2.zero;
         base.Die();
@@ -309,6 +314,24 @@ private void ChecarObstaculoEPular()
         {
             Gizmos.color = Color.green;
             Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        }
+    }
+    public void wallDeactivate()
+    {
+        
+        if (wallTilemapObject != null && wallTilemapObject.Length > 0)
+        {
+            foreach (GameObject wall in wallTilemapObject)
+            {
+                if (wall != null)
+                {
+                    wall.SetActive(false);
+                }
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Nenhuma parede encontrada para desativar.");
         }
     }
 }
