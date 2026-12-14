@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Classe base para todos os itens coletáveis (garrafa, circuito, engrenagem, maçã, etc.).
+/// Classe base para todos os itens coletáveis.
 /// Cuida da detecção do player, som e destruição; cada tipo só define qual contador atualizar.
 /// </summary>
 public abstract class Coletavel : MonoBehaviour
@@ -26,6 +26,19 @@ public abstract class Coletavel : MonoBehaviour
     private string cachedId;
 
     public string Id => cachedId;
+    public HudColeveis.OrigemContador TipoContadorHUD => OrigemContadorHUD;
+
+    public void DefinirIdDinamico(string novoId)
+    {
+        if (string.IsNullOrWhiteSpace(novoId))
+        {
+            Debug.LogError($"Não foi possível definir o ID dinâmico do coletável '{name}': o ID está vazio.", this);
+            return;
+        }
+
+        id = novoId;
+        cachedId = novoId;
+    }
 
     protected virtual void Awake()
     {
@@ -59,6 +72,7 @@ public abstract class Coletavel : MonoBehaviour
         if (col != null) col.enabled = false;
 
         OnCollected();
+        NotificarHUDColeta();
         if (GameControler.instance != null)
             GameControler.instance.RegistrarColetavelColetado();
 
@@ -80,6 +94,14 @@ public abstract class Coletavel : MonoBehaviour
     /// Chamado quando o player coleta. Cada subclasse adiciona ao contador correto no GameController.
     /// </summary>
     protected abstract void OnCollected();
+    protected abstract HudColeveis.OrigemContador OrigemContadorHUD { get; }
+
+    void NotificarHUDColeta()
+    {
+        HudColeveis hud = FindFirstObjectByType<HudColeveis>();
+        if (hud != null)
+            hud.MostrarContadorColetado(OrigemContadorHUD);
+    }
 
     void TocarSomColetar()
     {

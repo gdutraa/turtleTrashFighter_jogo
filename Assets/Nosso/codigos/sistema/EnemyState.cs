@@ -76,7 +76,7 @@ public class EnemyState : MonoBehaviour
         {
             var id = inimigo.GetSaveId();
             if (EstaMorto(id))
-                Destroy(inimigo.gameObject);
+                inimigo.RestaurarDropsDeInimigoMorto();
         }
     }
 }

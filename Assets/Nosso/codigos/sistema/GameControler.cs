@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -6,11 +7,17 @@ using UnityEngine.UI;
 [RequireComponent(typeof(AudioSource))]
 public class GameControler : MonoBehaviour
 {
+    private sealed class DropPlanejado
+    {
+        public GameObject prefab;
+        public HudColeveis.OrigemContador tipo;
+        public string id;
+    }
+
     // // Textos na tela
     // public Text garrafa;
     // public Text engrenagem;
     // public Text maca;
-    // public Text circuito;
     // public Text walk;
 
     // // Objetos
@@ -27,7 +34,7 @@ public class GameControler : MonoBehaviour
     // public GameObject coletavel;
     public GameObject jogador;
 
-    // Coletáveis (usados pelos scripts garrafa, circuito, engrenagem, Maçã Pode)
+    // Coletáveis (usados pelos scripts de coleta)
     [HideInInspector]
     public float qttGlass;
 
@@ -38,9 +45,6 @@ public class GameControler : MonoBehaviour
     public float qttApple;
 
     [HideInInspector]
-    public float qttElectronics;
-
-    [HideInInspector]
     public float qttPaper;
 
     [HideInInspector]
@@ -49,7 +53,6 @@ public class GameControler : MonoBehaviour
     // [HideInInspector] public float rstgarrafa;
     // [HideInInspector] public float rstengrenagem;
     // [HideInInspector] public float rstmaca;
-    // [HideInInspector] public float rstcircuito;
 
     [Header("Audio")]
     public AudioSource audioSource;
@@ -89,7 +92,7 @@ public class GameControler : MonoBehaviour
     public bool autoRespawn = false; // quando true, respawna automaticamente após death()
     public bool gameOverFullScreen = true; // quando true, o painel Gameover preencherá a tela
 
-    /// <summary>Total de coletáveis que existiam na cena ao iniciar.</summary>
+    /// <summary>Total de coletáveis da fase, incluindo os drops configurados nos inimigos.</summary>
     public int TotalColetaveis => totalColetaveis;
 
     /// <summary>Quantos já foram coletados.</summary>
@@ -100,6 +103,22 @@ public class GameControler : MonoBehaviour
     // campos de estado usados internamente
     private int totalColetaveis = 0;
     private int coletados = 0;
+
+    [Header("Drops aleatórios dos inimigos")]
+    [Tooltip("Adicione aqui uma vez cada prefab: garrafa, engrenagem, maçã, papel e plástico.")]
+    [SerializeField] private GameObject[] prefabsColetaveisDrop = new GameObject[0];
+    [SerializeField, Min(0f)] private float atrasoDropsInimigos = 2f;
+    [SerializeField, Min(0f)] private float espacamentoDropsInimigos = 0.4f;
+
+    private const int DropsPorTipoNaFase = 2;
+    private readonly Dictionary<string, List<DropPlanejado>> planoDropsPorInimigo =
+        new Dictionary<string, List<DropPlanejado>>();
+    private readonly HashSet<string> inimigosComDropsAgendados = new HashSet<string>();
+    private bool planoDropsInicializado;
+    private bool dropsConfigurados;
+
+    public bool DropsConfigurados => planoDropsInicializado && dropsConfigurados;
+    public bool PlanoDropsInicializado => planoDropsInicializado;
 
     [Header("UI - Coletáveis restantes (opcional)")]
     [Tooltip(
@@ -195,6 +214,7 @@ public class GameControler : MonoBehaviour
     {
         ResolvePlayerReference();
 
+        InicializarPlanoDrops();
         ContarColetaveisNaCena();
         AtualizarTextoRestantes();
 
@@ -229,15 +249,259 @@ public class GameControler : MonoBehaviour
         }
     }
 
-    /// <summary>Conta quantos objetos Coletavel existem na cena (garrafa, circuito, engrenagem, maçã, etc.).</summary>
+    /// <summary>Conta os coletáveis da cena e os drops aleatórios planejados para a fase.</summary>
     void ContarColetaveisNaCena()
     {
         Coletavel[] todos = FindObjectsByType<Coletavel>(
-            FindObjectsInactive.Exclude,
+            FindObjectsInactive.Include,
             FindObjectsSortMode.None
         );
+
         totalColetaveis = todos != null ? todos.Length : 0;
         coletados = 0;
+
+        if (todos != null && ColetavelState.instance != null)
+        {
+            foreach (Coletavel coletavel in todos)
+            {
+                if (ColetavelState.instance.FoiColetado(coletavel.Id))
+                    coletados++;
+            }
+        }
+
+        if (DropsConfigurados)
+        {
+            foreach (KeyValuePair<string, List<DropPlanejado>> inimigo in planoDropsPorInimigo)
+            {
+                foreach (DropPlanejado drop in inimigo.Value)
+                {
+                    totalColetaveis++;
+                    if (ColetavelState.instance != null && ColetavelState.instance.FoiColetado(drop.id))
+                        coletados++;
+                }
+            }
+        }
+
+        AtualizarTextoRestantes();
+    }
+
+    void InicializarPlanoDrops()
+    {
+        planoDropsPorInimigo.Clear();
+        planoDropsInicializado = false;
+        dropsConfigurados = false;
+        ConstruirPlanoDrops();
+        planoDropsInicializado = true;
+    }
+
+    void ConstruirPlanoDrops()
+    {
+        if (prefabsColetaveisDrop == null || prefabsColetaveisDrop.Length == 0)
+            return;
+
+        List<DropPlanejado> prefabsValidos = new List<DropPlanejado>();
+        HashSet<HudColeveis.OrigemContador> tiposEncontrados =
+            new HashSet<HudColeveis.OrigemContador>();
+        bool configuracaoValida = true;
+
+        foreach (GameObject prefab in prefabsColetaveisDrop)
+        {
+            if (prefab == null)
+            {
+                Debug.LogError("A lista de prefabs de drop contém uma referência vazia.", this);
+                configuracaoValida = false;
+                continue;
+            }
+
+            Coletavel coletavel = prefab.GetComponent<Coletavel>();
+            if (coletavel == null)
+            {
+                Debug.LogError($"O prefab '{prefab.name}' precisa ter um Coletavel no objeto raiz.", prefab);
+                configuracaoValida = false;
+                continue;
+            }
+
+            HudColeveis.OrigemContador tipo = coletavel.TipoContadorHUD;
+            if (tipo == HudColeveis.OrigemContador.TotalColetados || !tiposEncontrados.Add(tipo))
+            {
+                Debug.LogError($"A lista de drops deve ter apenas um prefab por tipo de coletável. Tipo duplicado/inválido: {tipo}.", prefab);
+                configuracaoValida = false;
+                continue;
+            }
+
+            prefabsValidos.Add(new DropPlanejado
+            {
+                prefab = prefab,
+                tipo = tipo,
+            });
+        }
+
+        HudColeveis.OrigemContador[] tiposObrigatorios =
+        {
+            HudColeveis.OrigemContador.Bottle,
+            HudColeveis.OrigemContador.Gear,
+            HudColeveis.OrigemContador.Apple,
+            HudColeveis.OrigemContador.Paper,
+            HudColeveis.OrigemContador.Plastic,
+        };
+
+        foreach (HudColeveis.OrigemContador tipo in tiposObrigatorios)
+        {
+            if (!tiposEncontrados.Contains(tipo))
+            {
+                Debug.LogError($"Falta um prefab de drop para o tipo {tipo}.", this);
+                configuracaoValida = false;
+            }
+        }
+
+        if (!configuracaoValida)
+            return;
+
+        enemy[] inimigosEncontrados = FindObjectsByType<enemy>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
+        List<enemy> inimigosElegiveis = new List<enemy>();
+        if (inimigosEncontrados != null)
+        {
+            foreach (enemy inimigo in inimigosEncontrados)
+            {
+                if (inimigo.PodeDroparColetaveis)
+                    inimigosElegiveis.Add(inimigo);
+            }
+        }
+
+        inimigosElegiveis.Sort((a, b) => string.CompareOrdinal(a.GetSaveId(), b.GetSaveId()));
+        HashSet<string> idsInimigos = new HashSet<string>();
+        foreach (enemy inimigo in inimigosElegiveis)
+        {
+            if (!idsInimigos.Add(inimigo.GetSaveId()))
+            {
+                Debug.LogError(
+                    $"O inimigo '{inimigo.name}' tem um Save ID duplicado. Defina um ID único no campo Save ID de cada inimigo.",
+                    inimigo
+                );
+                return;
+            }
+        }
+
+        if (inimigosElegiveis.Count == 0)
+        {
+            Debug.LogError("Não há inimigos configurados para distribuir os drops desta fase.", this);
+            return;
+        }
+
+        List<DropPlanejado> cotas = new List<DropPlanejado>();
+        prefabsValidos.Sort((a, b) => a.tipo.CompareTo(b.tipo));
+        foreach (DropPlanejado prefab in prefabsValidos)
+        {
+            for (int i = 0; i < DropsPorTipoNaFase; i++)
+            {
+                cotas.Add(new DropPlanejado
+                {
+                    prefab = prefab.prefab,
+                    tipo = prefab.tipo,
+                });
+            }
+        }
+
+        System.Random random = new System.Random(CalcularSementePlano(inimigosElegiveis, prefabsValidos));
+        Embaralhar(cotas, random);
+        Embaralhar(inimigosElegiveis, random);
+
+        for (int i = 0; i < cotas.Count; i++)
+        {
+            enemy inimigo = inimigosElegiveis[i % inimigosElegiveis.Count];
+            string inimigoId = inimigo.GetSaveId();
+            if (!planoDropsPorInimigo.TryGetValue(inimigoId, out List<DropPlanejado> plano))
+            {
+                plano = new List<DropPlanejado>();
+                planoDropsPorInimigo.Add(inimigoId, plano);
+            }
+
+            DropPlanejado cota = cotas[i];
+            plano.Add(new DropPlanejado
+            {
+                prefab = cota.prefab,
+                tipo = cota.tipo,
+                id = inimigo.GetDropId(plano.Count),
+            });
+        }
+
+        dropsConfigurados = true;
+    }
+
+    int CalcularSementePlano(List<enemy> inimigos, List<DropPlanejado> prefabs)
+    {
+        unchecked
+        {
+            int semente = 17;
+            string nomeCena = SceneManager.GetActiveScene().name;
+            foreach (char caractere in nomeCena)
+                semente = semente * 31 + caractere;
+
+            foreach (enemy inimigo in inimigos)
+            {
+                foreach (char caractere in inimigo.GetSaveId())
+                    semente = semente * 31 + caractere;
+            }
+
+            foreach (DropPlanejado prefab in prefabs)
+                semente = semente * 31 + (int)prefab.tipo;
+
+            return semente;
+        }
+    }
+
+    void Embaralhar<T>(List<T> itens, System.Random random)
+    {
+        for (int i = itens.Count - 1; i > 0; i--)
+        {
+            int indice = random.Next(i + 1);
+            T temporario = itens[i];
+            itens[i] = itens[indice];
+            itens[indice] = temporario;
+        }
+    }
+
+    public void GerarDropsInimigo(string inimigoId, Vector3 posicaoMorte)
+    {
+        if (string.IsNullOrEmpty(inimigoId) || !inimigosComDropsAgendados.Add(inimigoId))
+            return;
+
+        StartCoroutine(GerarDropsInimigoAposAtraso(inimigoId, posicaoMorte));
+    }
+
+    System.Collections.IEnumerator GerarDropsInimigoAposAtraso(string inimigoId, Vector3 posicaoMorte)
+    {
+        while (!planoDropsInicializado)
+            yield return null;
+
+        if (!DropsConfigurados || !planoDropsPorInimigo.TryGetValue(inimigoId, out List<DropPlanejado> plano))
+            yield break;
+
+        if (atrasoDropsInimigos > 0f)
+            yield return new WaitForSeconds(atrasoDropsInimigos);
+
+        for (int i = 0; i < plano.Count; i++)
+        {
+            DropPlanejado dropPlanejado = plano[i];
+            if (ColetavelState.instance != null && ColetavelState.instance.FoiColetado(dropPlanejado.id))
+                continue;
+
+            float deslocamentoX = (i - (plano.Count - 1) * 0.5f) * espacamentoDropsInimigos;
+            Vector3 posicaoDrop = posicaoMorte + new Vector3(deslocamentoX, 0.15f, 0f);
+            GameObject drop = Instantiate(dropPlanejado.prefab, posicaoDrop, Quaternion.identity);
+            Coletavel coletavel = drop.GetComponent<Coletavel>();
+            if (coletavel == null)
+            {
+                Debug.LogError($"O prefab '{dropPlanejado.prefab.name}' perdeu o componente Coletavel.", drop);
+                Destroy(drop);
+                continue;
+            }
+
+            coletavel.DefinirIdDinamico(dropPlanejado.id);
+        }
     }
 
     /// <summary>Chamado por cada Coletavel quando é coletado. Atualiza a contagem e o texto na tela.</summary>
@@ -339,7 +603,7 @@ public class GameControler : MonoBehaviour
      */
     /*  public bool TodosItensColetados()
      {
-         return rstgarrafa == 0 && rstengrenagem == 0 && rstmaca == 0 && rstcircuito == 0;
+         return rstgarrafa == 0 && rstengrenagem == 0 && rstmaca == 0;
      }
  
      public void AtualizarColetas()
@@ -347,7 +611,6 @@ public class GameControler : MonoBehaviour
          AtualizarTexto(garrafa, qttgarrafa, rstgarrafa);
          AtualizarTexto(engrenagem, qttengrenagem, rstengrenagem);
          AtualizarTexto(maca, qttmaca, rstmaca);
-         AtualizarTexto(circuito, qttcircuito, rstcircuito);
      } */
 
     /*  private void AtualizarTexto(Text texto, float qtt, float rst)

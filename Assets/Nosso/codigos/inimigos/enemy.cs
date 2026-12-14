@@ -23,6 +23,9 @@ public class enemy : MonoBehaviour
     // comparava com outro ID (posição de spawn) -> nunca batia, e o inimigo
     // voltava vivo ao carregar o save, mesmo o registro existindo no banco.
     private string cachedSaveId;
+    private bool dropsSolicitados;
+
+    public virtual bool PodeDroparColetaveis => true;
 
     protected virtual void Awake()
     {
@@ -37,8 +40,8 @@ public class enemy : MonoBehaviour
 
             if (EnemyState.instance.EstaMorto(GetSaveId()))
             {
-                Debug.Log($"[enemy] '{GetSaveId()}' já estava marcado como morto -> destruindo ao carregar a cena.");
-                Destroy(gameObject);
+                Debug.Log($"[enemy] '{GetSaveId()}' já estava marcado como morto -> restaurando seus drops.");
+                RestaurarDropsDeInimigoMorto();
                 return;
             }
         }
@@ -52,6 +55,7 @@ public class enemy : MonoBehaviour
         if (isDead)
             return;
 
+        Vector3 posicaoMorte = transform.position;
         isDead = true;
 
         if (GameControler.instance != null)
@@ -74,7 +78,41 @@ public class enemy : MonoBehaviour
         if (anim != null)
             anim.SetTrigger("dano");
 
+        dropsSolicitados = true;
+        if (GameControler.instance != null)
+            GameControler.instance.GerarDropsInimigo(GetSaveId(), posicaoMorte);
+
         Destroy(gameObject, 0.75f);
+    }
+
+    public string GetDropId(int indice)
+    {
+        return $"{GetSaveId()}:drop:{indice}";
+    }
+
+    public void RestaurarDropsDeInimigoMorto()
+    {
+        if (dropsSolicitados)
+            return;
+
+        dropsSolicitados = true;
+        isDead = true;
+        speed = 0f;
+        OcultarCorpo();
+
+        if (GameControler.instance != null)
+            GameControler.instance.GerarDropsInimigo(GetSaveId(), transform.position);
+
+        Destroy(gameObject);
+    }
+
+    private void OcultarCorpo()
+    {
+        foreach (Collider2D corpoCollider in GetComponentsInChildren<Collider2D>())
+            corpoCollider.enabled = false;
+
+        foreach (SpriteRenderer spriteRenderer in GetComponentsInChildren<SpriteRenderer>())
+            spriteRenderer.enabled = false;
     }
 
     /// <summary>

@@ -608,7 +608,7 @@ public class RemoteSaveService : MonoBehaviour
             payload.qttAppleCollected = Mathf.RoundToInt(GameControler.instance.qttApple);
             payload.qttGlassCollected = Mathf.RoundToInt(GameControler.instance.qttGlass);
             payload.qttPlasticCollected = Mathf.RoundToInt(GameControler.instance.qttPlastic);
-            payload.qttElectronicsCollected = Mathf.RoundToInt(GameControler.instance.qttElectronics);
+            payload.qttElectronicsCollected = 0;
             payload.qttPaperCollected = Mathf.RoundToInt(GameControler.instance.qttPaper);
             payload.qttMetalCollected = Mathf.RoundToInt(GameControler.instance.qttMetal);
 
@@ -628,7 +628,6 @@ public class RemoteSaveService : MonoBehaviour
             payload.qttAppleCollected
             + payload.qttGlassCollected
             + payload.qttPlasticCollected
-            + payload.qttElectronicsCollected
             + payload.qttPaperCollected
             + payload.qttMetalCollected;
 
@@ -721,19 +720,17 @@ public class RemoteSaveService : MonoBehaviour
                 save.deathCount
             );
 
-            // Restaura os contadores de coletáveis por tipo (apple/glass/plastic/
-            // electronics/paper/metal), usados pela HUD e pelo cálculo de score.
+            // Restaura os contadores de coletáveis usados pela HUD e pelo cálculo de score.
             GameControler.instance.qttApple = save.qttAppleCollected;
             GameControler.instance.qttGlass = save.qttGlassCollected;
             GameControler.instance.qttPlastic = save.qttPlasticCollected;
-            GameControler.instance.qttElectronics = save.qttElectronicsCollected;
             GameControler.instance.qttPaper = save.qttPaperCollected;
             GameControler.instance.qttMetal = save.qttMetalCollected;
 
             Debug.Log(
                 $"[Load][AplicarSave] Coletaveis restaurados -> maca={save.qttAppleCollected} "
                     + $"garrafa={save.qttGlassCollected} plastico={save.qttPlasticCollected} "
-                    + $"circuito={save.qttElectronicsCollected} papel={save.qttPaperCollected} "
+                    + $"papel={save.qttPaperCollected} "
                     + $"engrenagem={save.qttMetalCollected} mortes={save.deathCount} score={save.score}"
             );
         }
@@ -974,7 +971,7 @@ public class RemoteSaveService : MonoBehaviour
 
         public int qttPlasticCollected;
 
-        public int qttElectronicsCollected;
+        public int qttElectronicsCollected; // Campo legado mantido para compatibilidade com saves antigos.
 
         public int qttPaperCollected;
 
@@ -1010,7 +1007,7 @@ public class RemoteSaveService : MonoBehaviour
         public int qttAppleCollected;
         public int qttGlassCollected;
         public int qttPlasticCollected;
-        public int qttElectronicsCollected;
+        public int qttElectronicsCollected; // Campo legado mantido para compatibilidade com saves antigos.
         public int qttPaperCollected;
         public int qttMetalCollected;
         public int score;

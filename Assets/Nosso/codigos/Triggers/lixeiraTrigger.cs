@@ -21,11 +21,21 @@ public class LixeiraTrigger : MonoBehaviour
     // Configuração
     // ─────────────────────────────────────────────────────────────────────────
 
-    public enum TipoLixo { Garrafa, Engrenagem, Maca, Circuito }
+    public enum TipoLixo
+    {
+        Bottle = 0,
+        Gear = 1,
+        Apple = 2,
+        Paper = 4,
+        Plastic = 5
+    }
 
     [Header("Configuração da Lixeira")]
     [Tooltip("Tipo de lixo que esta lixeira aceita.")]
-    [SerializeField] private TipoLixo tipoAceito = TipoLixo.Garrafa;
+    [SerializeField] private TipoLixo tipoAceito = TipoLixo.Bottle;
+
+    [Tooltip("HUD que mostra a quantidade do tipo aceito. Se vazio, será encontrado automaticamente.")]
+    [SerializeField] private HudColeveis hudColeveis;
 
     [Tooltip("Pontos somados por unidade descartada.")]
     [SerializeField] private int pontosPorUnidade = 10;
@@ -88,6 +98,16 @@ public class LixeiraTrigger : MonoBehaviour
 
     private Coroutine feedbackCoroutine;
 
+    public HudColeveis.OrigemContador OrigemContadorAceita => tipoAceito switch
+    {
+        TipoLixo.Bottle  => HudColeveis.OrigemContador.Bottle,
+        TipoLixo.Gear    => HudColeveis.OrigemContador.Gear,
+        TipoLixo.Apple   => HudColeveis.OrigemContador.Apple,
+        TipoLixo.Paper   => HudColeveis.OrigemContador.Paper,
+        TipoLixo.Plastic => HudColeveis.OrigemContador.Plastic,
+        _                => HudColeveis.OrigemContador.TotalColetados
+    };
+
     // ─────────────────────────────────────────────────────────────────────────
     // Ciclo de vida
     // ─────────────────────────────────────────────────────────────────────────
@@ -95,11 +115,19 @@ public class LixeiraTrigger : MonoBehaviour
     void Awake()
     {
         MenuBindingStore.EnsureLoaded();
+        if (hudColeveis == null)
+            hudColeveis = FindFirstObjectByType<HudColeveis>();
+
         EsconderTodosPanels();
     }
 
     private void OnEnable()  => MenuBindingStore.BindingsChanged += HandleBindingsChanged;
-    private void OnDisable() => MenuBindingStore.BindingsChanged -= HandleBindingsChanged;
+    private void OnDisable()
+    {
+        MenuBindingStore.BindingsChanged -= HandleBindingsChanged;
+        if (hudColeveis != null)
+            hudColeveis.RemoverLixeiraProxima(this);
+    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Trigger 2D
@@ -110,6 +138,8 @@ public class LixeiraTrigger : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = true;
+        if (hudColeveis != null)
+            hudColeveis.RegistrarLixeiraProxima(this);
 
         // Ao entrar, sempre mostra o prompt (independente de ter lixo ou não)
         ShowPrompt();
@@ -120,6 +150,9 @@ public class LixeiraTrigger : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = false;
+        if (hudColeveis != null)
+            hudColeveis.RemoverLixeiraProxima(this);
+
         EsconderTodosPanels();
     }
 
@@ -177,10 +210,11 @@ public class LixeiraTrigger : MonoBehaviour
 
         return tipoAceito switch
         {
-            TipoLixo.Garrafa    => Mathf.RoundToInt(GameControler.instance.qttGlass),
-            TipoLixo.Engrenagem => Mathf.RoundToInt(GameControler.instance.qttMetal),
-            TipoLixo.Maca       => Mathf.RoundToInt(GameControler.instance.qttApple),
-            TipoLixo.Circuito   => Mathf.RoundToInt(GameControler.instance.qttElectronics),
+            TipoLixo.Bottle => Mathf.RoundToInt(GameControler.instance.qttGlass),
+            TipoLixo.Gear   => Mathf.RoundToInt(GameControler.instance.qttMetal),
+            TipoLixo.Apple  => Mathf.RoundToInt(GameControler.instance.qttApple),
+            TipoLixo.Paper  => Mathf.RoundToInt(GameControler.instance.qttPaper),
+            TipoLixo.Plastic => Mathf.RoundToInt(GameControler.instance.qttPlastic),
             _                   => 0
         };
     }
@@ -191,19 +225,19 @@ public class LixeiraTrigger : MonoBehaviour
 
         switch (tipoAceito)
         {
-            case TipoLixo.Garrafa:    GameControler.instance.qttGlass        = 0; break;
-            case TipoLixo.Engrenagem: GameControler.instance.qttMetal        = 0; break;
-            case TipoLixo.Maca:       GameControler.instance.qttApple        = 0; break;
-            case TipoLixo.Circuito:   GameControler.instance.qttElectronics  = 0; break;
+            case TipoLixo.Bottle: GameControler.instance.qttGlass = 0; break;
+            case TipoLixo.Gear:   GameControler.instance.qttMetal = 0; break;
+            case TipoLixo.Apple:  GameControler.instance.qttApple = 0; break;
+            case TipoLixo.Paper:  GameControler.instance.qttPaper = 0; break;
+            case TipoLixo.Plastic: GameControler.instance.qttPlastic = 0; break;
         }
     }
 
     private string NomeTipo() => tipoAceito switch
     {
-        TipoLixo.Garrafa    => "Garrafa",
-        TipoLixo.Engrenagem => "Engrenagem",
-        TipoLixo.Maca       => "Maçã",
-        TipoLixo.Circuito   => "Circuito",
+        TipoLixo.Bottle => "Garrafa",
+        TipoLixo.Gear   => "Engrenagem",
+        TipoLixo.Apple  => "Maçã",
         _                   => tipoAceito.ToString()
     };
 

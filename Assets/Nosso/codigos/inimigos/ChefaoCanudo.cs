@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class ChefaoCanudo : enemy
 {
+    public override bool PodeDroparColetaveis => false;
+
     [Header("Configurações de Ataque (Projéteis)")]
     public GameObject prefabProjetil;
     public Transform pontoDeDisparo;
