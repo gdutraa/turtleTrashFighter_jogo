@@ -32,7 +32,7 @@
 
 ## Sobre
 
-*Turtle Trash Fighter* é um jogo [2D/3D] sobre reciclagem e preservação dos oceanos. O jogador controla [descreva o personagem e a mecânica principal: ex.: uma tartaruga que recolhe e separa o lixo do mar] e aprende, jogando, como descartar cada tipo de resíduo.
+*Turtle Trash Fighter* é um jogo 2D sobre reciclagem e preservação dos oceanos. O jogador controla uma tartaruga que recolhe e separa o lixo e aprende, jogando, como descartar cada tipo de resíduo.
 
 ### Problema que aborda
 
@@ -42,10 +42,9 @@
 
 ### Diferenciais
 
-- *Educação através do jogo:* [explique como o jogador aprende reciclagem]
+- *Educação através do jogo:* o jogador aprende a diferenciar as lixeiras da vida real a partir da gamificação
 - *Progresso salvo:* sistema de saves e menu de continuação
-- *Integração com API:* [login, pontuação e ranking online]
-- *Projeto de Tecnologia Sustentável*, feito para [disciplina/instituição]
+- *Integração com API:* login, gerenciamento de saves e pontuação
 
 ---
 
