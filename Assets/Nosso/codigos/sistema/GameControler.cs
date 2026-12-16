@@ -50,6 +50,9 @@ public class GameControler : MonoBehaviour
     [HideInInspector]
     public float qttPlastic;
 
+    [HideInInspector]
+    public int pontos;
+
     // [HideInInspector] public float rstgarrafa;
     // [HideInInspector] public float rstengrenagem;
     // [HideInInspector] public float rstmaca;
@@ -107,7 +110,7 @@ public class GameControler : MonoBehaviour
     [Header("Drops aleatórios dos inimigos")]
     [Tooltip("Adicione aqui uma vez cada prefab: garrafa, engrenagem, maçã, papel e plástico.")]
     [SerializeField] private GameObject[] prefabsColetaveisDrop = new GameObject[0];
-    [SerializeField, Min(0f)] private float atrasoDropsInimigos = 2f;
+    [SerializeField, Min(0f)] private float atrasoDropsInimigos = 0.5f;
     [SerializeField, Min(0f)] private float espacamentoDropsInimigos = 0.4f;
 
     private const int DropsPorTipoNaFase = 2;
@@ -509,6 +512,11 @@ public class GameControler : MonoBehaviour
     {
         coletados++;
         AtualizarTextoRestantes();
+    }
+
+    public void AdicionarPontos(int quantidade)
+    {
+        pontos += quantidade;
     }
 
     public void PlayCollectSound()

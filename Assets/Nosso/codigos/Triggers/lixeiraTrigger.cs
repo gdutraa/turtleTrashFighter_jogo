@@ -185,6 +185,7 @@ public class LixeiraTrigger : MonoBehaviour
 
         totalDescartadoNesteLixeira += quantidade;
         int pontosGanhos = quantidade * pontosPorUnidade;
+        GameControler.instance.AdicionarPontos(pontosGanhos);
 
         Debug.Log($"LixeiraTrigger [{tipoAceito}]: {quantidade} unidade(s) → +{pontosGanhos} pts. Total: {totalDescartadoNesteLixeira}");
 

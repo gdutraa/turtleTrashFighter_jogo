@@ -621,15 +621,7 @@ public class RemoteSaveService : MonoBehaviour
             );
         }
 
-        // Score total = soma de tudo que foi coletado (cada Coletavel soma seu
-        // proprio "score" ao respectivo contador, entao a soma dos contadores
-        // já representa a pontuação total do jogador).
-        payload.score =
-            payload.qttAppleCollected
-            + payload.qttGlassCollected
-            + payload.qttPlasticCollected
-            + payload.qttPaperCollected
-            + payload.qttMetalCollected;
+        payload.score = GameControler.instance != null ? GameControler.instance.pontos : 0;
 
         Debug.Log(
             $"[Save][BuildSavePayload] Payload final -> slot={payload.slotIndex} cena={payload.sceneName} "
@@ -726,6 +718,7 @@ public class RemoteSaveService : MonoBehaviour
             GameControler.instance.qttPlastic = save.qttPlasticCollected;
             GameControler.instance.qttPaper = save.qttPaperCollected;
             GameControler.instance.qttMetal = save.qttMetalCollected;
+            GameControler.instance.pontos = save.score;
 
             Debug.Log(
                 $"[Load][AplicarSave] Coletaveis restaurados -> maca={save.qttAppleCollected} "
