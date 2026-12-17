@@ -7,7 +7,7 @@ Assista à demonstração do Turtle Trash Fighter: https://youtu.be/W6BGz49F-Z4
 
 <div align="center">
 
-Acesse nosso site ver o passo para constuçao do nosso projeto https://pedronjm.github.io/ttf-Aplica/#etapa-11c
+Acesse nosso site para acessar um guia para construção do seu próprio projeto: https://pedronjm.github.io/ttf-Aplica/#etapa-11c
 </div>
 
 <div align="center">
