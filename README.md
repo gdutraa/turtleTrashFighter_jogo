@@ -2,8 +2,7 @@
 
 <div align="center">
 
-[![Assista à demonstração do Turtle Trash Fighter](https://youtu.be/W6BGz49F-Z4)
-
+[Assista à demonstração do Turtle Trash Fighter: https://youtu.be/W6BGz49F-Z4
 </div>
 
 <div align="center">
