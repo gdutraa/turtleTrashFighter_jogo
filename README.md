@@ -7,6 +7,11 @@ Assista à demonstração do Turtle Trash Fighter: https://youtu.be/W6BGz49F-Z4
 
 <div align="center">
 
+Acesse nosso site ver o passo para constuçao do nosso projeto https://pedronjm.github.io/ttf-Aplica/#etapa-11c
+</div>
+
+<div align="center">
+
 *Um jogo sobre reciclagem: enfrente inimigos, recolha os resíduos e aprenda o descarte correto do lixo*
 
 [![Unity](https://img.shields.io/badge/Unity-6.3-000000?logo=unity)](https://unity.com/)
