@@ -2,9 +2,7 @@
 
 <div align="center">
 
-[![Assista à demonstração do Turtle Trash Fighter](https://img.youtube.com/vi/[ID_DO_VIDEO]/maxresdefault.jpg)](https://www.youtube.com/watch?v=[ID_DO_VIDEO])
-
-▶️ Clique na imagem para assistir à demonstração
+[![Assista à demonstração do Turtle Trash Fighter](https://youtu.be/W6BGz49F-Z4)
 
 </div>
 
