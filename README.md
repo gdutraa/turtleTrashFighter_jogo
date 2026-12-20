@@ -1,4 +1,4 @@
-# 🐢 Turtle Trash Fighter
+# Turtle Trash Fighter
 
 <div align="center">
 
