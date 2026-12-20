@@ -1,125 +1,112 @@
-# Turtle Trash Fighter
+# 🐢 Turtle Trash Fighter
 
 <div align="center">
 
-Assista à demonstração do Turtle Trash Fighter: https://youtu.be/W6BGz49F-Z4
-</div>
-
-<div align="center">
-
-Acesse nosso site para acessar um guia para construção do seu próprio projeto: https://pedronjm.github.io/ttf-Aplica/#etapa-11c
-</div>
-
-<div align="center">
-
-*Um jogo sobre reciclagem: enfrente inimigos, recolha os resíduos e aprenda o descarte correto do lixo*
+**Um jogo sobre reciclagem: enfrente inimigos, recolha resíduos e aprenda o descarte correto do lixo.**
 
 [![Unity](https://img.shields.io/badge/Unity-6.3-000000?logo=unity)](https://unity.com/)
 [![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![API](https://img.shields.io/badge/API-ttf--api-6DB33F?logo=springboot&logoColor=white)](https://github.com/pedronjm/ttf-api)
+[![API](https://img.shields.io/badge/API-TTF_API-6DB33F?logo=springboot&logoColor=white)](https://github.com/gdutraa/turtleTrashFighter_api)
 
-<p align="center">
-  <a href="#sobre"><img src="https://img.shields.io/badge/Sobre-6366f1?style=for-the-badge&logo=book&logoColor=white" /></a>
-  <a href="#funcionalidades"><img src="https://img.shields.io/badge/Funcionalidades-8b5cf6?style=for-the-badge&logo=star&logoColor=white" /></a>
-  <a href="#tecnologias"><img src="https://img.shields.io/badge/Tecnologias-ec4899?style=for-the-badge&logo=stackshare&logoColor=white" /></a>
-  <a href="#instalação"><img src="https://img.shields.io/badge/Instalação-10b981?style=for-the-badge&logo=download&logoColor=white" /></a>
-  <a href="#como-jogar"><img src="https://img.shields.io/badge/Como_jogar-f59e0b?style=for-the-badge&logo=rocket&logoColor=white" /></a>
-  <a href="#integração-com-a-api"><img src="https://img.shields.io/badge/API-3b82f6?style=for-the-badge&logo=fastapi&logoColor=white" /></a>
-</p>
+[![Jogo](https://img.shields.io/badge/Jogo-6366f1?style=for-the-badge&logo=unity&logoColor=white)](https://github.com/gdutraa/turtleTrashFighter_jogo)
+[![API](https://img.shields.io/badge/API-8b5cf6?style=for-the-badge&logo=springboot&logoColor=white)](https://github.com/gdutraa/turtleTrashFighter_api)
+[![Aplicativo](https://img.shields.io/badge/Aplicativo-ec4899?style=for-the-badge&logo=android&logoColor=white)](https://github.com/gdutraa/turtleTrashFighter_app)
+
+**[▶️ Demonstração](https://youtu.be/W6BGz49F-Z4) | [🌐 Guia do Projeto](https://pedronjm.github.io/ttf-Aplica/#etapa-11c)**
 
 </div>
 
 ---
 
-## Sobre
+## 📌 Sobre
 
-*Turtle Trash Fighter* é um jogo [2D/3D] de ação sobre reciclagem e preservação do meio ambiente. O jogador escolhe um personagem, enfrenta inimigos e recolhe resíduos espalhados pelas fases, aprendendo na prática como separar cada tipo de lixo.
+*Turtle Trash Fighter* é um jogo de ação 2D sobre reciclagem e preservação do meio ambiente. O jogador escolhe um personagem, enfrenta inimigos e recolhe resíduos espalhados pelas fases, aprendendo na prática como separar cada tipo de lixo.
 
 ### Problema que aborda
 
-- *Poluição* causada pelo descarte incorreto de lixo
-- *Falta de conscientização* sobre a coleta seletiva
-- *Pouco engajamento* em conteúdos educativos tradicionais
+- **Poluição:** causada pelo descarte incorreto de lixo.
+- **Falta de conscientização:** sobre a coleta seletiva.
+- **Pouco engajamento:** em conteúdos educativos tradicionais.
 
 ### Diferenciais
 
-- *Educação através do jogo:* o jogador coleta e classifica resíduos de seis tipos
-- *Progresso na nuvem:* os saves ficam na API e podem ser acessados de qualquer dispositivo
-- *Vários slots de save* por conta, com checkpoints e percentual de conclusão
-- *Controles personalizáveis,* salvos junto com a conta do jogador
-- *Projeto de Tecnologia Sustentável,* desenvolvido no CEFET-MG
+- **Educação através do jogo:** coleta e classificação de resíduos de seis tipos.
+- **Progresso na nuvem:** saves armazenados na API e acessíveis de diferentes dispositivos.
+- **Vários slots de save:** por conta, com checkpoints e percentual de conclusão.
+- **Controles personalizáveis:** configurações salvas junto com a conta do jogador.
+- **Projeto de Tecnologia Sustentável:** desenvolvido no CEFET-MG.
 
 ---
 
-## Funcionalidades
+## ⭐ Funcionalidades
 
 ### Jogabilidade
 
-- Escolha entre três personagens: Guerreiro, Arqueiro e Mago
-- Ataque curto (corpo a corpo) e ataque longo (à distância)
-- Dash, pulo e interação com o cenário
-- Coleta de resíduos: maçã, vidro, papel, plástico, metal e eletrônicos
-- Inimigos, checkpoints e níveis de dificuldade
-- Tutorial inicial
-- Pontuação, vida e contador de mortes
+- Escolha entre três personagens: Guerreiro, Arqueiro e Mago.
+- Ataque curto (corpo a corpo) e ataque longo (à distância).
+- Dash, pulo e interação com o cenário.
+- Coleta de resíduos: maçã, vidro, papel, plástico, metal e eletrônicos.
+- Inimigos, checkpoints e níveis de dificuldade.
+- Tutorial inicial.
+- Pontuação, vida e contador de mortes.
 
 ### Menu e saves
 
-- Menu principal com acesso aos saves
-- Vários slots de save por jogador
-- Itens coletados e inimigos derrotados são lembrados ao carregar o save
-- Percentual de conclusão de cada save
+- Menu principal com acesso aos saves.
+- Vários slots de save por jogador.
+- Itens coletados e inimigos derrotados são lembrados ao carregar o save.
+- Percentual de conclusão de cada save.
 
-### Online
+### Recursos online
 
-- Cadastro e login de jogadores
-- Saves e configurações salvos na nuvem
-- Volume e teclas remapeadas mantidos por conta
+- Cadastro e login de jogadores.
+- Saves e configurações armazenados na nuvem.
+- Volume e teclas remapeadas mantidos por conta.
 
 ---
 
-## Tecnologias
+## 🛠️ Tecnologias
 
 | Tecnologia | Versão | Descrição |
 |------------|--------|-----------|
 | [Unity](https://unity.com/) | 6.3 | Engine do jogo |
 | C# | - | Scripts e lógica do jogo |
-| [ttf-api](https://github.com/pedronjm/ttf-api) | - | API REST (Spring Boot + PostgreSQL) |
-| Python | 3.x | Script de teste de integração |
+| [TTF API](https://github.com/gdutraa/turtleTrashFighter_api) | - | API REST (Spring Boot + PostgreSQL) |
+| [Python](https://www.python.org/) | 3.x | Script de teste de integração |
 
 ### Ferramentas
 
-- *Controle de versão:* Git e GitHub
-- *IDE:* [Visual Studio / VS Code / Rider]
-- *Hospedagem da API:* Render
+- **Controle de versão:** Git e GitHub.
+- **IDE:** Visual Studio / VS Code / Rider.
+- **Hospedagem da API:** Render.
 
 ---
 
-## Instalação
+## 📥 Instalação
 
 ### Pré-requisitos
 
-- Unity Hub e Unity 6.3
-- Git
-- Python 3 (apenas para rodar o teste de integração)
-- A [ttf-api](https://github.com/pedronjm/ttf-api) (use a versão hospedada ou rode localmente)
+- Unity Hub e Unity 6.3.
+- Git.
+- Python 3 (apenas para rodar o teste de integração).
+- A [TTF API](https://github.com/gdutraa/turtleTrashFighter_api), hospedada ou executada localmente.
 
 ### 1. Clone os repositórios
 
 ```bash
-git clone https://github.com/pedronjm/Tecnologia-sustentavel-Turtle-trash-fighter.git
+git clone https://github.com/gdutraa/turtleTrashFighter_jogo.git
 
-# Opcional: apenas para rodar a API localmente
-git clone https://github.com/pedronjm/ttf-api.git
+# Opcional: para executar a API localmente
+git clone https://github.com/gdutraa/turtleTrashFighter_api.git
 ```
 
 ### 2. Abra o projeto no Unity
 
-1. Abra o Unity Hub e clique em *Add > Add project from disk*
-2. Selecione a pasta `Tecnologia-sustentavel-Turtle-trash-fighter`
-3. Abra com o Unity 6.3 e aguarde a importação dos assets
-4. Abra a cena inicial: `Assets/[caminho]/[NomeDaCena].unity`
+1. Abra o Unity Hub e clique em **Add > Add project from disk**.
+2. Selecione a pasta `turtleTrashFighter_jogo`.
+3. Abra com o Unity 6.3 e aguarde a importação dos assets.
+4. Abra a cena inicial do jogo.
 
 ### 3. Configure a API
 
@@ -130,48 +117,55 @@ O endereço da API é definido em `RemoteSaveService.cs`.
 | Produção | `https://ttf-api.onrender.com` |
 | Local | `http://localhost:8080` |
 
-> Para usar a API local, siga as instruções do README do [ttf-api](https://github.com/pedronjm/ttf-api#instalação). Se a API hospedada estiver inativa, a primeira requisição pode demorar alguns segundos.
+Para usar a API localmente, siga as instruções do README da [TTF API](https://github.com/gdutraa/turtleTrashFighter_api).
+
+> Se a API hospedada estiver inativa, a primeira requisição pode demorar alguns segundos.
 
 ### 4. Execute
 
-Clique em *Play* ▶ no editor do Unity.
+Clique em **Play** ▶ no editor do Unity.
 
 ---
 
-## Como jogar
+## 🎮 Como jogar
 
 ### Controles
 
 | Ação | Tecla padrão |
 |------|--------------|
-| Mover para esquerda / direita | `[A / D ou setas]` |
-| Pular | `[Espaço]` |
-| Interagir | `E` |
-| Dash | `Shift` |
+| Mover para esquerda / direita | A / D ou setas |
+| Pular | Espaço |
+| Interagir | E |
+| Dash | Shift |
 | Ataque curto | Botão esquerdo do mouse |
 | Ataque longo | Botão direito do mouse |
-| Pausar | `[Esc]` |
+| Pausar | Esc |
 
-> As teclas acima são as padrões. As configurações de teclas e volume ficam salvas na conta do jogador.
+> As teclas acima são as padrões. As configurações de teclas e volume podem ser salvas na conta do jogador.
 
 ### Passo a passo
 
-1. *Crie sua conta* ou entre com login e senha
-2. *Escolha um slot de save* e o seu personagem
-3. *Explore a fase,* derrote inimigos e recolha os resíduos
-4. *Passe pelos checkpoints* para salvar o progresso
-5. *Acompanhe* sua pontuação e o percentual de conclusão
+1. **Crie sua conta** ou entre com login e senha.
+2. **Escolha um slot de save** e seu personagem.
+3. **Explore a fase**, derrote inimigos e recolha resíduos.
+4. **Passe pelos checkpoints** para salvar o progresso.
+5. **Acompanhe** sua pontuação e percentual de conclusão.
 
 ---
 
-## Integração com a API
+## 🔗 Integração com a API
 
-O jogo se comunica com a [ttf-api](https://github.com/pedronjm/ttf-api) para autenticação, saves e configurações.
+O jogo se comunica com a [TTF API](https://github.com/gdutraa/turtleTrashFighter_api) para autenticação, gerenciamento de saves e configurações.
 
-```
+### Fluxo de comunicação
+
+```text
 Unity (registro/login) → API gera o JWT → Unity guarda o token
-   → Unity envia PUT /saves (autenticado) → API persiste no banco de dados
+     → Unity envia PUT /saves (autenticado)
+     → API persiste no banco de dados
 ```
+
+### Principais endpoints utilizados
 
 | Rota | Uso no jogo |
 |------|-------------|
@@ -182,9 +176,9 @@ Unity (registro/login) → API gera o JWT → Unity guarda o token
 | `DELETE /saves/{slotIndex}` | Exclui um slot |
 | `GET /settings` e `PUT /settings` | Carrega e salva volume e teclas |
 
-A lista completa de endpoints está no [README da API](https://github.com/pedronjm/ttf-api).
+A documentação completa dos endpoints está no [README da API](https://github.com/gdutraa/turtleTrashFighter_api).
 
-### Documentação do projeto
+### Documentação adicional
 
 | Documento | Conteúdo |
 |-----------|----------|
@@ -194,17 +188,22 @@ A lista completa de endpoints está no [README da API](https://github.com/pedron
 
 ---
 
-## Arquitetura
+## 🏗️ Arquitetura
 
-```
-┌──────────────────┐   HTTP / REST + JWT   ┌──────────────────┐         ┌────────────┐
-│   Jogo (Unity)   │ ────────────────────► │     ttf-api      │ ──────► │ PostgreSQL │
-└──────────────────┘                       └──────────────────┘         └────────────┘
+```text
+┌──────────────────┐   HTTP / REST + JWT   ┌──────────────────┐
+│   Jogo (Unity)   │ ────────────────────► │     TTF API      │
+└──────────────────┘                       └────────┬─────────┘
+                                                   │
+                                                   ▼
+                                           ┌────────────┐
+                                           │ PostgreSQL │
+                                           └────────────┘
 ```
 
 ### Estrutura do projeto
 
-```
+```text
 Assets/              # Cenas, scripts, sprites, áudio e prefabs
 Packages/            # Dependências do Unity
 ProjectSettings/     # Configurações do projeto
@@ -216,9 +215,9 @@ test_integration.py  # Teste de integração com a API
 
 ---
 
-## Testes
+## 🧪 Testes
 
-Com a API disponível, rode o teste de integração:
+Com a API disponível, execute o teste de integração:
 
 ```bash
 python test_integration.py
@@ -226,54 +225,68 @@ python test_integration.py
 
 ---
 
-## Build
+## 📦 Build
 
-1. No Unity, abra *File > Build Settings*
-2. Escolha a plataforma ([Windows / WebGL / Android])
-3. Adicione as cenas ao build
-4. Clique em *Build*
-
----
-
-## Próximos passos
-
-- [Novas fases]
-- [Novos inimigos e tipos de resíduo]
-- [Ranking entre jogadores]
+1. No Unity, abra **File > Build Settings**.
+2. Escolha a plataforma desejada.
+3. Adicione as cenas ao build.
+4. Clique em **Build**.
 
 ---
 
-## Contribuindo
+## 🚀 Próximos passos
 
-1. Faça um *fork* do projeto
-2. Crie uma *branch* (`git checkout -b feature/MinhaFeature`)
-3. Faça o *commit* (`git commit -m 'Adiciona MinhaFeature'`)
-4. Envie a branch (`git push origin feature/MinhaFeature`)
-5. Abra um *Pull Request*
+- Novas fases.
+- Novos inimigos e tipos de resíduo.
+- Ranking entre jogadores.
 
 ---
 
-## Reportar Bugs
+## 🤝 Projetos relacionados
 
-Abra uma issue no [jogo](https://github.com/pedronjm/Tecnologia-sustentavel-Turtle-trash-fighter/issues) ou na [API](https://github.com/pedronjm/ttf-api/issues) com:
+O Turtle Trash Fighter faz parte de um ecossistema composto por três projetos:
 
-- Descrição do problema
-- Passos para reproduzir
-- Comportamento esperado e atual
-- Capturas de tela, se houver
-- Ambiente (sistema operacional e versão do Unity)
+| Projeto | Descrição | Repositório |
+|---------|-----------|-------------|
+| 🎮 Jogo | Jogo desenvolvido em Unity | [turtleTrashFighter_jogo](https://github.com/gdutraa/turtleTrashFighter_jogo) |
+| ⚙️ API | Backend, autenticação e persistência de dados | [turtleTrashFighter_api](https://github.com/gdutraa/turtleTrashFighter_api) |
+| 📱 Aplicativo | Aplicativo complementar do projeto | [turtleTrashFighter_app](https://github.com/gdutraa/turtleTrashFighter_app) |
 
 ---
 
-## Autores
+## 🤝 Contribuindo
 
-- *Pedro Nicolini* - Desenvolvimento - [@pedronjm](https://github.com/pedronjm)
-- *Gabriel Dutra* - Desenvolvimento - [@gdutraa](https://github.com/gdutraa)
+1. Faça um *fork* do projeto.
+2. Crie uma *branch* (`git checkout -b feature/MinhaFeature`).
+3. Faça o *commit* (`git commit -m 'Adiciona MinhaFeature'`).
+4. Envie a branch (`git push origin feature/MinhaFeature`).
+5. Abra um *Pull Request*.
 
-Projeto acadêmico do curso de Desenvolvimento de Sistemas do *CEFET-MG, campus Timóteo*.
+---
+
+## 🐛 Reportar Bugs
+
+Abra uma issue no [repositório do jogo](https://github.com/gdutraa/turtleTrashFighter_jogo) ou na [API](https://github.com/gdutraa/turtleTrashFighter_api) com:
+
+- Descrição do problema.
+- Passos para reproduzir.
+- Comportamento esperado e atual.
+- Capturas de tela, se houver.
+- Ambiente (sistema operacional e versão do Unity).
+
+---
+
+## 👨‍💻 Autores
+
+- **Gabriel Dutra** — Desenvolvimento — [@gdutraa](https://github.com/gdutraa).
+- **Pedro Nicolini** — Desenvolvimento — [@pedronjm](https://github.com/pedronjm).
+
+Projeto acadêmico do curso de Desenvolvimento de Sistemas da **UFCI-MG (antigo CEFET-MG), campus Timóteo**.
 
 ---
 
 <div align="center">
-<a href="#turtle-trash-fighter"><img src="https://img.shields.io/badge/⬆️_Voltar_ao_Topo-6366f1?style=for-the-badge" /></a>
+
+[![Voltar ao topo](https://img.shields.io/badge/⬆️_Voltar_ao_Topo-6366f1?style=for-the-badge)](#-turtle-trash-fighter)
+
 </div>
