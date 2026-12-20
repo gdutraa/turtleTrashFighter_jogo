@@ -43,25 +43,24 @@
 
 ### Jogabilidade
 
-- Escolha entre três personagens: Guerreiro, Arqueiro e Mago.
-- Ataque curto (corpo a corpo) e ataque longo (à distância).
-- Dash, pulo e interação com o cenário.
-- Coleta de resíduos: maçã, vidro, papel, plástico, metal e eletrônicos.
-- Inimigos, checkpoints e níveis de dificuldade.
-- Tutorial inicial.
+- Ataque curto (corpo a corpo) e ataque longo (à distância);
+- Dash, pulo, pulo duplo, wall slide e mais;
+- Coleta de resíduos orgânicos, de vidro, de plástico, de metal e de papel;
+- Inimigos, checkpoints e níveis de dificuldade;
+- Tutorial inicial;
 - Pontuação, vida e contador de mortes.
 
 ### Menu e saves
 
 - Menu principal com acesso aos saves.
-- Vários slots de save por jogador.
-- Itens coletados e inimigos derrotados são lembrados ao carregar o save.
+- Três slots de save por jogador;
+- Itens coletados e inimigos derrotados são lembrados ao carregar o save (mediante salvamento manual);
 - Percentual de conclusão de cada save.
 
 ### Recursos online
 
-- Cadastro e login de jogadores.
-- Saves e configurações armazenados na nuvem.
+- Cadastro e login de jogadores;
+- Saves e configurações armazenados na nuvem;
 - Volume e teclas remapeadas mantidos por conta.
 
 ---
